@@ -1,0 +1,26 @@
+# OnlyLive
+
+An independent Android browser for the Twitch mobile site with a persistent
+browser profile, playback controls, ad filters, and GitHub update prompts.
+
+[Download OnlyLive for Android](https://github.com/gatofile/OnlyLive/releases/latest) · Android 8.0+
+
+- Twitch opens at `m.twitch.tv` with GeckoView's mobile user agent.
+- uBlock Origin filters page ads and trackers. The bundled VAFT userscript
+  attempts to filter ads in live streams. Twitch can change ad delivery and
+  some breaks may still show ads or briefly buffer.
+- Long-press the OnlyLive launcher icon and choose **Settings** to manage
+  extensions, reload Twitch, or check for updates. The app also checks on
+  launch and asks before opening a newer signed APK. Android confirms installation.
+
+## Build
+
+Use JDK 17 or newer, Android SDK Platform 37.2, and Android Build Tools
+36.0.0. Run `./gradlew :app:assembleDebug` to build a debug APK. For stable
+updates, see [Publishing releases](RELEASING.md).
+
+## License
+
+OnlyLive is based on [OnlyTube](https://github.com/gatofile/OnlyTube) and is
+licensed under the [GNU GPL v3](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.txt)
+for GeckoView, uBlock Origin, and VAFT.

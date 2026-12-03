@@ -1,0 +1,37 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'app.onlylive'
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
+    defaultConfig {
+        applicationId 'app.onlylive'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+    signingConfigs {
+        release {
+            if (System.getenv('ONLYLIVE_KEYSTORE')) {
+                storeFile file(System.getenv('ONLYLIVE_KEYSTORE'))
+                storePassword System.getenv('ONLYLIVE_KEY_PASSWORD')
+                keyAlias 'onlylive'
+                keyPassword System.getenv('ONLYLIVE_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
+    testBuildType 'release'
+    packaging { jniLibs { useLegacyPackaging = true } }
+    // WebExtensions require _locales and other files excluded by Android's default asset pattern.
+    androidResources { ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    implementation 'org.mozilla.geckoview:geckoview:160.0.20261104181552'
+    implementation 'androidx.annotation:annotation-experimental:1.6.0'
+}

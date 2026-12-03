@@ -1,0 +1,15 @@
+OnlyLive application source is adapted from gatofile/OnlyTube under the GNU GPL version 3.
+
+GeckoView 160.0.20261104181552 (unmodified), Mozilla Public License 2.0.
+Engine source: https://github.com/mozilla-firefox/firefox/tree/FIREFOX_160_0_RELEASE
+Java source artifact: https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview/160.0.20261104181552/geckoview-160.0.20261104181552-sources.jar
+
+uBlock Origin 1.76.0 by Raymond Hill and contributors, GPL-3.0-only.
+Source: https://github.com/gorhill/uBlock/tree/1.76.0
+Upstream source and licenses are supplied alongside the app.
+
+VAFT 38.0.0 by TwitchAdSolutions Contributors, MIT License.
+Bundled userscript from StoneyDev/TwitchAdSolutions commit
+64b562e0246731602fb81efb157a3be94e8f5d87.
+Source: https://github.com/StoneyDev/TwitchAdSolutions/tree/64b562e0246731602fb81efb157a3be94e8f5d87/vaft
+The userscript is delivered locally and its MIT notice is included in assets/vaft/LICENSE.
