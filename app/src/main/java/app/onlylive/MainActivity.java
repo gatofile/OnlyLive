@@ -263,7 +263,7 @@ public final class MainActivity extends Activity {
             if (which == 0) extensions();
             if (which == 1 && app.navigationStarted) app.session.reload(GeckoSession.LOAD_FLAGS_BYPASS_CACHE);
             if (which == 2) new AlertDialog.Builder(this).setTitle("About OnlyLive")
-                .setMessage("An independent browser for the Twitch mobile site.\n\nuBlock Origin blocks page ads and trackers. The bundled VAFT userscript attempts to filter stream ads. Twitch can change how ads play.\n\nGeckoView · MPL 2.0\nuBlock Origin · GPLv3\nVAFT · MIT")
+                .setMessage("An independent browser for the Twitch mobile site.\n\nuBlock Origin blocks page ads and trackers. NoAds for Twitch attempts to filter ads in live streams on the mobile site. Twitch can change how ads play.\n\nGeckoView · MPL 2.0\nuBlock Origin · GPLv3\nNoAds for Twitch · MIT")
                 .setPositiveButton("Close", null).show();
             if (which == 3) updates.check(true);
         }).show();
@@ -290,8 +290,8 @@ public final class MainActivity extends Activity {
             Toast.makeText(this, "Extensions are still loading", Toast.LENGTH_SHORT).show();
             return;
         }
-        String[] keys = {"ublock", "vaft"};
-        String[] names = {"uBlock Origin", "Twitch stream ad blocker (VAFT)"};
+        String[] keys = {"ublock", "twitch-filter"};
+        String[] names = {"uBlock Origin", "NoAds for Twitch"};
         String[] labels = names.clone();
         for (int i = 0; i < keys.length; i++) {
             WebExtension extension = app.extensions.get(keys[i]);

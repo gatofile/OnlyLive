@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    html {
+      background-color: #18181b;
+    }
+    body {
+      width: 250px;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 15px;
+      background-color: #18181b;
+      color: #efeff1;
+    }
+    h2 {
+      font-size: 16px;
+      margin-bottom: 10px;
+      color: #bf94ff;
+    }
+    #stats {
+      font-size: 24px;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+    .settings-group {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid #3a3a3d;
+      text-align: left;
+    }
+    .setting-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    button {
+      background-color: #9147ff;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background-color: #772ce8;
+    }
+
+    .chart-container {
+      margin-top: 20px;
+      padding-top: 15px;
+      border-top: 1px solid #3a3a3d;
+    }
+    .chart-title {
+      font-size: 14px;
+      color: #bf94ff;
+      margin-bottom: 10px;
+    }
+    .chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      height: 80px;
+      gap: 4px;
+    }
+    .bar-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      flex: 1;
+      height: 100%;
+    }
+    .bar {
+      width: 100%;
+      background-color: #9147ff;
+      border-radius: 2px 2px 0 0;
+      min-height: 2px;
+      transition: height 0.3s;
+    }
+    .bar-label {
+      font-size: 9px;
+      color: #adadb8;
+      margin-top: 4px;
+    }
+    .bar-value {
+      font-size: 10px;
+      margin-bottom: 2px;
+    }
+
+    /* Firefox for Android shows the popup full screen: use the screen width and finger-sized controls */
+    @media (pointer: coarse) {
+      body {
+        width: auto;
+        max-width: 480px;
+        margin: 0 auto;
+        font-size: 16px;
+      }
+      h2 {
+        font-size: 20px;
+      }
+      #stats {
+        font-size: 36px;
+      }
+      .chart {
+        height: 140px;
+      }
+      .bar-label {
+        font-size: 12px;
+      }
+      .bar-value {
+        font-size: 13px;
+      }
+      .setting-item {
+        min-height: 48px;
+      }
+      input[type="checkbox"] {
+        width: 24px;
+        height: 24px;
+      }
+      button {
+        padding: 12px 20px;
+        font-size: 16px;
+      }
+    }
+</style>
+</head>
+<body>
+  <h2 data-i18n="popupTitle">Ads Blocked</h2>
+  <div id="stats">0</div>
+
+
+  <div class="chart-container">
+    <div class="chart-title" data-i18n="historyTitle">Last 7 Days</div>
+    <div id="historyChart" class="chart">
+      <!-- Bars injected via JS -->
+    </div>
+  </div>
+
+  <div class="settings-group">
+    <div class="setting-item">
+      <label for="showBanner" data-i18n="showBannerLabel">Show In-Video Banner</label>
+      <input type="checkbox" id="showBanner" checked>
+    </div>
+    <div class="setting-item">
+      <span data-i18n="resetStatsLabel">Reset Statistics</span>
+      <button id="resetBtn" data-i18n="resetButton">Reset</button>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

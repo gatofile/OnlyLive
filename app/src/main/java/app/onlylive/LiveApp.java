@@ -103,7 +103,7 @@ public final class LiveApp extends Application {
 
     private void useInstalled(List<WebExtension> installed) {
         reuseOrInstall(installed, "ublock", "uBlock0@raymondhill.net", "1.76.0");
-        reuseOrInstall(installed, "vaft", "stream-filter@onlylive.app", "1.0.0");
+        reuseOrInstall(installed, "twitch-filter", "noads-for-twitch@weltenaichaos", "1.1.0");
     }
 
     private void reuseOrInstall(List<WebExtension> installed, String folder, String id, String version) {
@@ -144,7 +144,7 @@ public final class LiveApp extends Application {
     }
 
     private void startPageWhenProtected() {
-        if (!navigationStarted && error == null && extensions.containsKey("ublock") && extensions.containsKey("vaft")) {
+        if (!navigationStarted && error == null && extensions.containsKey("ublock") && extensions.containsKey("twitch-filter")) {
             navigationStarted = true;
             runtime.getWebExtensionController().setTabActive(session, true);
             session.loadUri(HOME);

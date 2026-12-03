@@ -1,0 +1,34 @@
+{
+  "extensionName": {
+    "message": "NoAds for Twitch",
+    "description": "Name of the extension."
+  },
+  "extensionDescription": {
+    "message": "Blockiert Werbung auf Twitch und verfolgt Statistiken.",
+    "description": "Description of the extension."
+  },
+  "popupTitle": {
+    "message": "Blockierte Werbung"
+  },
+  "showBannerLabel": {
+    "message": "Banner im Video anzeigen"
+  },
+  "resetStatsLabel": {
+    "message": "Statistiken zurücksetzen"
+  },
+  "resetButton": {
+    "message": "Zurücksetzen"
+  },
+  "bannerBlocking": {
+    "message": "Blockiere"
+  },
+  "bannerMidroll": {
+    "message": " Midroll-"
+  },
+  "bannerAdsTotal": {
+    "message": " Werbung. Insgesamt blockiert: "
+  },
+  "historyTitle": {
+    "message": "Letzte 7 Tage"
+  }
+}
