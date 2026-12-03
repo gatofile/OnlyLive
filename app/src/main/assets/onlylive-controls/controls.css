@@ -1,0 +1,18 @@
+.adblock-overlay > .player-adblock-notice {
+    display: none !important;
+}
+
+#onlylive-settings-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 12px 16px;
+    padding: 8px 14px;
+    border: 1px solid #00aff0;
+    border-radius: 8px;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}

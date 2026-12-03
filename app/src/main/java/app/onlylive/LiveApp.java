@@ -2,6 +2,7 @@ package app.onlylive;
 
 import android.app.Application;
 import android.content.Intent;
+import android.net.Uri;
 import android.util.Log;
 import android.os.Handler;
 import android.os.Looper;
@@ -25,6 +26,7 @@ public final class LiveApp extends Application {
     long positionUpdatedAt = SystemClock.elapsedRealtime(), mediaFeatures, artworkGeneration;
     Bitmap artwork;
     boolean canGoBack;
+    Uri currentPage = Uri.EMPTY;
     WeakReference<MainActivity> activity = new WeakReference<>(null);
     final Map<String, WebExtension> extensions = new LinkedHashMap<>();
     int pending;
@@ -96,7 +98,7 @@ public final class LiveApp extends Application {
 
     void installExtensions() {
         if (loading) return;
-        error = null; loading = true; pending = 2;
+        error = null; loading = true; pending = 3;
         runtime.getWebExtensionController().list().accept(installed -> ui.post(() -> useInstalled(installed)),
             exception -> ui.post(() -> useInstalled(java.util.Collections.emptyList())));
     }
@@ -104,6 +106,7 @@ public final class LiveApp extends Application {
     private void useInstalled(List<WebExtension> installed) {
         reuseOrInstall(installed, "ublock", "uBlock0@raymondhill.net", "1.76.0");
         reuseOrInstall(installed, "twitch-filter", "noads-for-twitch@weltenaichaos", "1.1.0");
+        reuseOrInstall(installed, "onlylive-controls", "controls@onlylive.app", "1.0.0");
     }
 
     private void reuseOrInstall(List<WebExtension> installed, String folder, String id, String version) {
@@ -120,9 +123,42 @@ public final class LiveApp extends Application {
     private void register(String folder, WebExtension extension) {
         if (closing) return;
         extensions.put(folder, extension);
+        if ("onlylive-controls".equals(folder)) registerControls(extension);
         Log.i("OnlyLive", "Started extension: " + folder);
         startPageWhenProtected();
         completeInstall();
+    }
+
+    private void registerControls(WebExtension extension) {
+        session.getWebExtensionController().setMessageDelegate(extension,
+            new WebExtension.MessageDelegate() {
+                @Override public GeckoResult<Object> onMessage(String nativeApp, Object message,
+                        WebExtension.MessageSender sender) {
+                    if (sender.session != session || sender.url == null) return GeckoResult.fromValue(null);
+                    Uri page = Uri.parse(sender.url);
+                    String host = page.getHost();
+                    if (!"https".equals(page.getScheme()) || !("m.twitch.tv".equals(host) || "www.twitch.tv".equals(host))) {
+                        return GeckoResult.fromValue(null);
+                    }
+                    ui.post(() -> {
+                        if (closing) return;
+                        MainActivity foreground = activity.get();
+                        if (foreground == null || foreground.isFinishing() || foreground.isDestroyed()) return;
+                        if ("open-settings".equals(message)) {
+                            foreground.showSettings();
+                        } else if ("refresh-page".equals(message)) {
+                            session.reload(GeckoSession.LOAD_FLAGS_BYPASS_CACHE);
+                        } else if ("refresh-home".equals(message)) {
+                            if ("/".equals(currentPage.getPath()) && "m.twitch.tv".equals(currentPage.getHost())) {
+                                session.reload(GeckoSession.LOAD_FLAGS_BYPASS_CACHE);
+                            } else {
+                                session.load(new GeckoSession.Loader().uri(HOME).flags(GeckoSession.LOAD_FLAGS_BYPASS_CACHE));
+                            }
+                        }
+                    });
+                    return GeckoResult.fromValue(null);
+                }
+            }, "onlylive_controls");
     }
 
     void setExtensionEnabled(String key, boolean enabled, Runnable success, Runnable failure) {
@@ -144,7 +180,7 @@ public final class LiveApp extends Application {
     }
 
     private void startPageWhenProtected() {
-        if (!navigationStarted && error == null && extensions.containsKey("ublock") && extensions.containsKey("twitch-filter")) {
+        if (!navigationStarted && error == null && extensions.containsKey("ublock") && extensions.containsKey("twitch-filter") && extensions.containsKey("onlylive-controls")) {
             navigationStarted = true;
             runtime.getWebExtensionController().setTabActive(session, true);
             session.loadUri(HOME);

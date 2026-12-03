@@ -8,6 +8,7 @@ import android.os.*;
 import android.view.*;
 import android.widget.*;
 import java.lang.ref.WeakReference;
+import java.util.List;
 import org.mozilla.geckoview.*;
 
 public final class MainActivity extends Activity {
@@ -71,6 +72,11 @@ public final class MainActivity extends Activity {
         view.setSession(app.session);
         view.coverUntilFirstPaint(Color.rgb(15,15,15));
         app.session.setNavigationDelegate(new GeckoSession.NavigationDelegate() {
+            @Override public void onLocationChange(GeckoSession session, String url,
+                    List<GeckoSession.PermissionDelegate.ContentPermission> permissions, Boolean hasGesture) {
+                app.currentPage = url == null ? Uri.EMPTY : Uri.parse(url);
+            }
+
             @Override public void onCanGoBack(GeckoSession session, boolean value) { app.canGoBack = value; }
             @Override public GeckoResult<AllowOrDeny> onLoadRequest(GeckoSession session, LoadRequest request) {
                 if (allowed(request.uri)) return GeckoResult.fromValue(AllowOrDeny.ALLOW);
