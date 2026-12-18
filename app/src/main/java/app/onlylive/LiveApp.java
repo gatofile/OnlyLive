@@ -27,6 +27,7 @@ public final class LiveApp extends Application {
     Bitmap artwork;
     boolean canGoBack;
     Uri currentPage = Uri.EMPTY;
+    private String pendingIncomingLink;
     WeakReference<MainActivity> activity = new WeakReference<>(null);
     final Map<String, WebExtension> extensions = new LinkedHashMap<>();
     int pending;
@@ -183,8 +184,23 @@ public final class LiveApp extends Application {
         if (!navigationStarted && error == null && extensions.containsKey("ublock") && extensions.containsKey("twitch-filter") && extensions.containsKey("onlylive-controls")) {
             navigationStarted = true;
             runtime.getWebExtensionController().setTabActive(session, true);
-            session.loadUri(HOME);
+            if (pendingIncomingLink != null) {
+                String target = pendingIncomingLink;
+                pendingIncomingLink = null;
+                loadIncomingLink(target);
+            } else session.loadUri(HOME);
         }
+    }
+
+    void openIncomingLink(String target) {
+        if (closing) return;
+        if (!navigationStarted) pendingIncomingLink = target;
+        else loadIncomingLink(target);
+    }
+
+    private void loadIncomingLink(String target) {
+        session.loadUri(target);
+        Log.i("OnlyLive", "Opened incoming Twitch link");
     }
 
     private void install(String folder, String id) {

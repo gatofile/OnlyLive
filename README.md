@@ -13,8 +13,13 @@ browser profile, playback controls, ad filters, and GitHub update prompts.
   Twitch, or check for updates. The launcher shortcut is also available.
 - Pull down past the top of a page and release to refresh it. Tap the Twitch
   logo to open or refresh Home.
-- The app checks for updates on launch and asks before opening a newer signed
-  APK. Android confirms installation.
+- Checks for updates on launch and downloads verified APKs directly in OnlyLive.
+  Optional automatic downloads on unmetered connections are available in OnlyLive settings.
+  Android confirms installation; your login and browser profile are preserved.
+- Open Twitch streams, VODs and clips from messages directly in OnlyLive. The first-launch
+  popup takes you straight to Android's Open by default settings. Enable supported links
+  and select all four domains; disable the official Twitch app's link ownership if needed.
+  You can revisit this from OnlyLive settings or share Twitch URLs into the app.
 
 ## Build
 

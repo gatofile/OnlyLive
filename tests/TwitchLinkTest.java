@@ -1,0 +1,18 @@
+package app.onlylive;
+public final class TwitchLinkTest {
+    private static void match(String in, String expected) {
+        if (!expected.equals(TwitchLink.normalize(in))) throw new AssertionError(in);
+    }
+    public static void main(String[] args) {
+        match("https://www.twitch.tv/example", "https://m.twitch.tv/example");
+        match("http://twitch.tv/videos/123?t=1h2m", "https://m.twitch.tv/videos/123?t=1h2m");
+        match("https://m.twitch.tv/example/clip/ExampleClip?ref=share", "https://m.twitch.tv/example/clip/ExampleClip?ref=share");
+        match("https://clips.twitch.tv/ExampleClip", "https://clips.twitch.tv/ExampleClip");
+        match("https://TWITCH.TV", "https://m.twitch.tv/");
+        for (String invalid : new String[]{"https://twitch.tv.evil.test/a","https://twitch.tv@evil.test/a","https://evil@twitch.tv/a","https://twitch.tv:443/a","https://twitch.tv//evil.test","javascript:alert(1)","https://example.com","https://player.twitch.tv/"}) {
+            if (TwitchLink.normalize(invalid) != null) throw new AssertionError(invalid);
+        }
+        if (!"https://clips.twitch.tv/ExampleClip".equals(TwitchLink.fromSharedText("Watch this! (https://clips.twitch.tv/ExampleClip)"))) throw new AssertionError("Share");
+        System.out.println("PASS: Twitch stream, VOD, clip, shared text and unsafe URL checks");
+    }
+}

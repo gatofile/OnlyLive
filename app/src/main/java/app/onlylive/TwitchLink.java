@@ -1,0 +1,45 @@
+package app.onlylive;
+
+import java.net.URI;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/** Only URLs on declared Twitch domains can enter through external intents. */
+final class TwitchLink {
+    private static final Pattern TEXT_LINK = Pattern.compile("https?://[^\\s<>\"']+", Pattern.CASE_INSENSITIVE);
+
+    static String normalize(String value) {
+        if (value == null || value.length() > 8192) return null;
+        try {
+            URI uri = new URI(value.trim());
+            String scheme = uri.getScheme(), host = uri.getHost();
+            if (scheme == null || host == null || uri.getRawUserInfo() != null || uri.getPort() != -1) return null;
+            if (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme)) return null;
+            host = host.toLowerCase(Locale.ROOT);
+            if ("twitch.tv".equals(host) || "www.twitch.tv".equals(host)) host = "m.twitch.tv";
+            if (!"m.twitch.tv".equals(host) && !"clips.twitch.tv".equals(host)) return null;
+            String path = uri.getRawPath();
+            if (path == null || path.isEmpty()) path = "/";
+            if (path.startsWith("//")) return null;
+            String result = "https://" + host + path;
+            if (uri.getRawQuery() != null) result += "?" + uri.getRawQuery();
+            if (uri.getRawFragment() != null) result += "#" + uri.getRawFragment();
+            return result;
+        } catch (Exception malformed) {
+            return null;
+        }
+    }
+
+    static String fromSharedText(CharSequence text) {
+        if (text == null) return null;
+        String direct = normalize(text.toString());
+        if (direct != null) return direct;
+        Matcher links = TEXT_LINK.matcher(text);
+        while (links.find()) {
+            String result = normalize(links.group().replaceFirst("[)\\]}.!,;]+$", ""));
+            if (result != null) return result;
+        }
+        return null;
+    }
+}

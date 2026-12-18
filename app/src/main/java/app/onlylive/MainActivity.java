@@ -23,6 +23,8 @@ public final class MainActivity extends Activity {
     private LinearLayout optionsPanel;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private UpdateChecker updates;
+    private AlertDialog firstLinkPrompt;
+    private boolean activityResumed;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -257,22 +259,104 @@ public final class MainActivity extends Activity {
     @Override protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); handleIntent(intent); }
     private void handleIntent(Intent intent) {
         if (intent == null) return;
-        if ("app.onlylive.SETTINGS".equals(intent.getAction())) root.post(this::showSettings);
-        if ("app.onlylive.HOME".equals(intent.getAction()) && app.ready) app.session.loadUri(LiveApp.HOME);
+        String action = intent.getAction();
+        if ("app.onlylive.SETTINGS".equals(action)) root.post(this::showSettings);
+        if ("app.onlylive.HOME".equals(action)) app.openIncomingLink(LiveApp.HOME);
+        String target = null;
+        if (Intent.ACTION_VIEW.equals(action)) target = TwitchLink.normalize(intent.getDataString());
+        if (Intent.ACTION_SEND.equals(action)) target = TwitchLink.fromSharedText(intent.getCharSequenceExtra(Intent.EXTRA_TEXT));
+        if (target != null) {
+            closeExtensionOptions();
+            if (fullscreen) app.session.exitFullScreen();
+            app.openIncomingLink(target);
+        } else if (Intent.ACTION_VIEW.equals(action) || Intent.ACTION_SEND.equals(action)) {
+            Toast.makeText(this, "No supported Twitch link found", Toast.LENGTH_SHORT).show();
+        }
         intent.setAction(Intent.ACTION_MAIN);
+        intent.setData(null);
+        intent.removeExtra(Intent.EXTRA_TEXT);
     }
 
     void showSettings() {
         if (isFinishing() || isDestroyed() || fullscreen || optionsSession != null) return;
-        String[] entries = {"Extensions", "Reload Twitch", "About OnlyLive", "Check for updates"};
+        String[] entries = {"Extensions", "Reload Twitch", "About OnlyLive", "Check for updates", "Automatic updates", "Open Twitch links by default"};
         new AlertDialog.Builder(this).setTitle("OnlyLive settings").setItems(entries, (d, which) -> {
             if (which == 0) extensions();
             if (which == 1 && app.navigationStarted) app.session.reload(GeckoSession.LOAD_FLAGS_BYPASS_CACHE);
-            if (which == 2) new AlertDialog.Builder(this).setTitle("About OnlyLive")
+            if (which == 2) new AlertDialog.Builder(this).setTitle("About OnlyLive 1.0.2")
                 .setMessage("An independent browser for the Twitch mobile site.\n\nuBlock Origin blocks page ads and trackers. NoAds for Twitch attempts to filter ads in live streams on the mobile site. Twitch can change how ads play.\n\nGeckoView · MPL 2.0\nuBlock Origin · GPLv3\nNoAds for Twitch · MIT")
                 .setPositiveButton("Close", null).show();
             if (which == 3) updates.check(true);
+            if (which == 4) updates.preferences();
+            if (which == 5) openLinkSettings();
         }).show();
+    }
+
+    private boolean allTwitchLinksEnabled() {
+        if (Build.VERSION.SDK_INT < 31) return false;
+        try {
+            android.content.pm.verify.domain.DomainVerificationManager manager =
+                    getSystemService(android.content.pm.verify.domain.DomainVerificationManager.class);
+            if (manager == null) return false;
+            android.content.pm.verify.domain.DomainVerificationUserState state =
+                    manager.getDomainVerificationUserState(getPackageName());
+            if (state == null || !state.isLinkHandlingAllowed()) return false;
+            for (String domain : new String[]{"twitch.tv", "www.twitch.tv", "m.twitch.tv", "clips.twitch.tv"}) {
+                Integer value = state.getHostToStateMap().get(domain);
+                if (value == null || (value != android.content.pm.verify.domain.DomainVerificationUserState.DOMAIN_STATE_SELECTED
+                        && value != android.content.pm.verify.domain.DomainVerificationUserState.DOMAIN_STATE_VERIFIED)) return false;
+            }
+            return true;
+        } catch (Exception unavailable) {
+            return false;
+        }
+    }
+
+    private boolean maybeShowFirstLinkPrompt() {
+        if (firstLinkPrompt != null && firstLinkPrompt.isShowing()) return true;
+        SharedPreferences prefs = getSharedPreferences("onlylive", MODE_PRIVATE);
+        if (prefs.getBoolean("linkSetupPromptShown", false)) return false;
+        if (allTwitchLinksEnabled()) {
+            prefs.edit().putBoolean("linkSetupPromptShown", true).apply();
+            return false;
+        }
+        firstLinkPrompt = new AlertDialog.Builder(this)
+            .setTitle("Open Twitch links in OnlyLive")
+            .setMessage("Open Twitch streams, videos and clips from messages directly in OnlyLive. Tap Enable links, turn on Open supported links, and select all four Twitch domains. If the official Twitch app owns the links, turn off its supported links first.")
+            .setPositiveButton("Enable links", (d,w) -> openAndroidLinkSettings())
+            .setNegativeButton("Later", null)
+            .create();
+        firstLinkPrompt.setOnDismissListener(d -> {
+            firstLinkPrompt = null;
+            if (activityResumed && !isFinishing() && !isDestroyed()) updates.resume();
+        });
+        firstLinkPrompt.show();
+        prefs.edit().putBoolean("linkSetupPromptShown", true).apply();
+        return true;
+    }
+
+    private void openLinkSettings() {
+        new AlertDialog.Builder(this).setTitle("Open Twitch links in OnlyLive")
+            .setMessage("Enable Open supported links in Android settings, then select twitch.tv, www.twitch.tv, m.twitch.tv and clips.twitch.tv. Android may require you to disable those links for the official Twitch app first.")
+            .setPositiveButton("Enable links", (d,w) -> openAndroidLinkSettings())
+            .setNegativeButton("Later", null).show();
+    }
+
+    private void openAndroidLinkSettings() {
+        Uri pkg = Uri.parse("package:" + getPackageName());
+        try {
+            if (Build.VERSION.SDK_INT >= 31) {
+                startActivity(new Intent(android.provider.Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS, pkg));
+                return;
+            }
+        } catch (ActivityNotFoundException | SecurityException unavailable) {
+            // Fall back to the app info screen on devices with custom settings.
+        }
+        try {
+            startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg));
+        } catch (ActivityNotFoundException | SecurityException unavailable) {
+            Toast.makeText(this, "Open Android Settings, then Apps > OnlyLive > Open by default.", Toast.LENGTH_LONG).show();
+        }
     }
 
     private boolean startShare(String title, String text, String url) {
@@ -401,7 +485,8 @@ public final class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        updates.resume();
+        activityResumed = true;
+        if (!maybeShowFirstLinkPrompt()) updates.resume();
         startService(new Intent(this, TaskLifecycleService.class));
         app.session.setPriorityHint(GeckoSession.PRIORITY_HIGH);
         app.session.setActive(true);
@@ -409,6 +494,7 @@ public final class MainActivity extends Activity {
         else optionsSession.setFocused(true);
     }
     @Override protected void onPause() {
+        activityResumed = false;
         updates.pause();
         app.session.setFocused(false);
         if (optionsSession != null) optionsSession.setFocused(false);
@@ -419,6 +505,8 @@ public final class MainActivity extends Activity {
         super.onStop();
     }
     @Override protected void onDestroy() {
+        activityResumed = false;
+        if (firstLinkPrompt != null) firstLinkPrompt.dismiss();
         updates.close();
         ui.removeCallbacksAndMessages(null);
         closeExtensionOptions();
