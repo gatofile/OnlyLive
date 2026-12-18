@@ -1,24 +1,24 @@
-name: Build and publish OnlyLive 1.0.2
+name: Build and publish OnlyLive 1.0.3
 
 on:
   push:
     branches: [main]
     paths:
-      - ".github/workflows/build-release-1.0.2.yml"
+      - ".github/workflows/build-release-1.0.3.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: onlylive-1.0.2-release
+  group: onlylive-1.0.3-release
   cancel-in-progress: false
 
 jobs:
   release:
     runs-on: ubuntu-24.04
     env:
-      TAG: v1.0.2
+      TAG: v1.0.3
       EXPECTED_CERT: 91bb81df078ce6d1b473247ebd7e67f1013fba2439b9af3c005f546f4c0cb8b7
       ANDROID_HOME: /usr/local/lib/android/sdk
     steps:
@@ -67,17 +67,17 @@ jobs:
           test -n "$KEYSTORE_B64" && test -n "$KEYSTORE_PASSWORD"
           printf '%s' "$KEYSTORE_B64" | base64 --decode > release.p12
           "$sdk_tools/zipalign" -f -P 16 4 "$unsigned" aligned.apk
-          "$sdk_tools/apksigner" sign --ks release.p12 --ks-key-alias onlylive --ks-pass env:KEYSTORE_PASSWORD --v4-signing-enabled false --out OnlyLive-1.0.2.apk aligned.apk
-          cert=$("$sdk_tools/apksigner" verify --print-certs OnlyLive-1.0.2.apk | awk -F ': ' '/^Signer #1 certificate SHA-256 digest:/ {print $2}')
+          "$sdk_tools/apksigner" sign --ks release.p12 --ks-key-alias onlylive --ks-pass env:KEYSTORE_PASSWORD --v4-signing-enabled false --out OnlyLive-1.0.3.apk aligned.apk
+          cert=$("$sdk_tools/apksigner" verify --print-certs OnlyLive-1.0.3.apk | awk -F ': ' '/^Signer #1 certificate SHA-256 digest:/ {print $2}')
           test "$cert" = "$EXPECTED_CERT"
-          python3 scripts/update-metadata.py "$TAG" OnlyLive-1.0.2.apk --aapt2 "$sdk_tools/aapt2" > update.json
+          python3 scripts/update-metadata.py "$TAG" OnlyLive-1.0.3.apk --aapt2 "$sdk_tools/aapt2" > update.json
       - uses: actions/upload-artifact@v4
         with:
           name: signed-release
           compression-level: 0
           retention-days: 7
           path: |
-            OnlyLive-1.0.2.apk
+            OnlyLive-1.0.3.apk
             update.json
   upgrade:
     needs: release
@@ -90,7 +90,7 @@ jobs:
           name: signed-release
       - name: Fetch and verify the previous signed APK
         run: |
-          curl --retry 3 -fLsS https://github.com/gatofile/OnlyLive/releases/download/v1.0.1/OnlyLive-1.0.1.apk -o previous.apk
+          curl --retry 3 -fLsS https://github.com/gatofile/OnlyLive/releases/download/v1.0.2/OnlyLive-1.0.2.apk -o previous.apk
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0" >/dev/null
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs previous.apk | grep -F "91bb81df078ce6d1b473247ebd7e67f1013fba2439b9af3c005f546f4c0cb8b7"
           sudo chgrp "$(id -gn)" /dev/kvm && sudo chmod g+rw /dev/kvm
@@ -108,15 +108,15 @@ jobs:
           script: |
             adb shell df -h /data
             adb install --no-streaming previous.apk
-            adb shell dumpsys package app.onlylive | grep -F 'versionName=1.0.1'
+            adb shell dumpsys package app.onlylive | grep -E 'versionName=1\.0\.[12]'
             adb shell am start -W -n app.onlylive/app.onlylive.MainActivity
             adb shell am force-stop app.onlylive
             adb shell sync
             adb shell df -h /data
-            adb push OnlyLive-1.0.2.apk /data/local/tmp/OnlyLive-update.apk
+            adb push OnlyLive-1.0.3.apk /data/local/tmp/OnlyLive-update.apk
             bash -o pipefail -c 'adb shell pm install -r /data/local/tmp/OnlyLive-update.apk | tee upgrade-result.txt; grep -Fx Success upgrade-result.txt' || (adb shell df -h /data; adb logcat -d -t 500; exit 1)
             adb shell rm -f /data/local/tmp/OnlyLive-update.apk
-            adb shell dumpsys package app.onlylive | grep -F 'versionName=1.0.2'
+            adb shell dumpsys package app.onlylive | grep -F 'versionName=1.0.3'
             adb shell am start -W -n app.onlylive/app.onlylive.MainActivity
             adb shell pidof app.onlylive
             bash tests/link-prompt.sh
@@ -149,14 +149,14 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: signed-release
-      - name: Publish OnlyLive 1.0.2
+      - name: Publish OnlyLive 1.0.3
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          echo "$(jq -r .sha256 update.json)  OnlyLive-1.0.2.apk" | sha256sum -c -
-          gh release create v1.0.2 OnlyLive-1.0.2.apk update.json --target "$GITHUB_SHA" --latest \
-            --title "OnlyLive 1.0.2" \
+          echo "$(jq -r .sha256 update.json)  OnlyLive-1.0.3.apk" | sha256sum -c -
+          gh release create v1.0.3 OnlyLive-1.0.3.apk update.json --target "$GITHUB_SHA" --latest \
+            --title "OnlyLive 1.0.3" \
             --notes "Adds verified in-app APK downloads, optional automatic downloads on unmetered networks, Twitch stream/VOD/clip link routing, share target, and a one-time popup that opens Android link settings. Preserves existing app data."
       - name: Verify the public update feed
         run: |

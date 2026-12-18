@@ -283,7 +283,7 @@ public final class MainActivity extends Activity {
         new AlertDialog.Builder(this).setTitle("OnlyLive settings").setItems(entries, (d, which) -> {
             if (which == 0) extensions();
             if (which == 1 && app.navigationStarted) app.session.reload(GeckoSession.LOAD_FLAGS_BYPASS_CACHE);
-            if (which == 2) new AlertDialog.Builder(this).setTitle("About OnlyLive 1.0.2")
+            if (which == 2) new AlertDialog.Builder(this).setTitle("About OnlyLive 1.0.3")
                 .setMessage("An independent browser for the Twitch mobile site.\n\nuBlock Origin blocks page ads and trackers. NoAds for Twitch attempts to filter ads in live streams on the mobile site. Twitch can change how ads play.\n\nGeckoView · MPL 2.0\nuBlock Origin · GPLv3\nNoAds for Twitch · MIT")
                 .setPositiveButton("Close", null).show();
             if (which == 3) updates.check(true);
