@@ -124,7 +124,7 @@ app_part() {
     settings
     adb shell input swipe 540 1700 540 500 400; sleep 1
     step="what's new"
-    tap "What's new"; see "Swipe up or down on the video"; picture 04-whats-new
+    tap "What's new"; see "Mini player: go back or pull"; picture 04-whats-new
     adb shell input keyevent 4; sleep 1
     adb shell am force-stop app.onlylive
     step="sleep timer"

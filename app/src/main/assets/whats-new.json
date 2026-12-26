@@ -1,5 +1,12 @@
 [
  {
+  "tag_name": "v1.1.20261226.005",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-26T22:11:39Z",
+  "body": "• Mini player: go back or pull a stream down, and it plays on small in the corner, right or left\n• Audio only: a cover instead of the video, to save data\n• Desktop site: a switch in More settings opens Twitch as on a computer. The gear at the top leads back to the settings\n• Default video quality for Wi-Fi and for mobile data, and less data with the app in the background or the screen off\n• Settings are on the profile page now: tap the gear in the upper right corner. Holding the Twitch logo no longer opens them\n• No more \"Open in App\" popup or \"Open App\" buttons, and no Activity tab that only asked for Twitch's own app\n• Streams open and close with an animation, pages slide in, and buttons react when you press them\n• Lists stay where you were when you come back, and a circle shows when you pull down to refresh\n• OnlyLive in 32 languages: the one Twitch uses, or your choice in More settings\n• The loading screen shows the OnlyLive name again\n• Black theme: text stays readable when Twitch's Dark Theme is off\n• A dot on the gear shows that an update is waiting"
+ },
+ {
   "tag_name": "v1.1.20261226.005b",
   "draft": false,
   "prerelease": true,
