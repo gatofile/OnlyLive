@@ -133,7 +133,12 @@
         dropDrag();
         page.mini = stays ? held : null;
         // A video that changes its place may stop.
-        if (ran && stays) Promise.resolve().then(() => { if (video.paused) ask(video, 'play'); });
+        if (ran && stays) {
+            const mine = held, goOn = () => { if (held === mine && !mine.closes && !mine.opens && video.paused && !video.ended) ask(video, 'play'); };
+            Promise.resolve().then(goOn);
+            // A busy page stops it a moment later. Its own button cannot be reached before the way is over.
+            if (animated) setTimeout(goOn, 350);
+        }
         if (stays) {
             addControls();
             if (held.early) setTimeout((mine => () => { if (held === mine && mine.early && watching() && same(mine.path, location.pathname)) giveBack(); })(held), 8000);
@@ -330,8 +335,8 @@
             shrink(mine, grown);
             return;
         }
-        // The listener below takes it away as soon as the page's own player plays.
-        await until(() => false, 10000);
+        // The listener below takes it away as soon as the page's own player plays, which takes long on a slow connection.
+        await until(() => false, 25000);
         if (held === mine) { if (there()) release(); else { mine.opens = false; shrink(mine, grown); } }
     }
     window.addEventListener('playing', event => {

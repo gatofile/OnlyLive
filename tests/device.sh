@@ -217,7 +217,7 @@ mini() {
     moving 17-closing "input keyevent 4"; sleep 4; picture 18-mini-after-back; sound "Mini player"
     sleep 6; picture 19-mini-later
     # The middle of the small player.
-    adb shell input tap 780 1950; sleep 9; picture 20-opened-again; sound "Opened again"
+    adb shell input tap 780 1950; sleep 14; picture 20-opened-again; sound "Opened again"
     adb shell input swipe 540 350 540 1300 500; sleep 4; picture 21-mini-after-pull; sound "Mini player"
     moving 22-swipe "input swipe 700 1950 1060 1950 200"; sleep 3; picture 22-mini-closed; sound "Closed"
     step="less data in the background"
@@ -282,8 +282,10 @@ desktop() {
     settings; tap "More settings"; adb logcat -c; tap "Desktop site"; wait_for_log "Uses the desktop site"; picture 30-desktop-setting
     adb shell am force-stop app.onlylive
     start -a app.onlylive.HOME -n "$main"; page 12; picture 31-desktop-home
-    # The gear, left of the picture of the account.
-    adb shell input tap 1005 165; sleep 4; picture 32-desktop-gear
+    # The gear, left of the picture of the account: below Twitch's message about cookies, or at the top without it.
+    adb shell input tap 1009 354; sleep 4
+    if ! find_text "More settings" >/dev/null; then adb shell input tap 1009 165; sleep 4; fi
+    picture 32-desktop-gear; see "More settings"
     adb shell am force-stop app.onlylive
     start -a android.intent.action.VIEW -d "https://m.twitch.tv/monstercat" -p app.onlylive; page 15; picture 33-desktop-stream
     settings; tap "More settings"; adb logcat -c; tap "Desktop site"; wait_for_log "Uses the mobile site"
