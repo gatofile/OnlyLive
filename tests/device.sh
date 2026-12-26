@@ -196,10 +196,18 @@ moving() {
 }
 sound() { echo "$1: $(adb shell dumpsys audio | grep -c 'state:started') sounds started"; }
 mini() {
-    start -a app.onlylive.HOME -n "$main"
-    page 15
-    moving 17-opening "input tap 240 630"
-    ready "Video of" 25; sleep 4; sound "Stream"
+    # Nothing here means anything without a stream. Twitch's page sometimes never fills after a first start.
+    for try in 1 2 3; do
+        start -a app.onlylive.HOME -n "$main"
+        page 15
+        moving 17-opening "input tap 240 630"
+        ready "Video of" 25
+        if adb logcat -d -s OnlyLive:I | grep -F "Video of"; then break; fi
+        picture "17-no-stream-$try"
+        if [ "$try" = 3 ]; then echo "No stream opened"; return 1; fi
+        adb shell am force-stop app.onlylive
+    done
+    sleep 4; sound "Stream"
     moving 17-closing "input keyevent 4"; sleep 4; picture 18-mini-after-back; sound "Mini player"
     sleep 6; picture 19-mini-later
     # The middle of the small player.
@@ -208,8 +216,10 @@ mini() {
     moving 22-swipe "input swipe 700 1950 1060 1950 200"; sleep 3; picture 22-mini-closed; sound "Closed"
     step="less data in the background"
     adb shell input tap 240 630; sleep 12; adb shell input keyevent 4; sleep 4
-    adb logcat -c; adb shell input keyevent 3; sleep 5; sound "In the background"
+    # Not with the home button: in the small window the picture is still looked at.
+    adb logcat -c; adb shell input keyevent 223; sleep 5; sound "Screen off"
     wait_for_log "In the background, streams take less data"; sleep 3; sound "With less data"
+    adb shell input keyevent 224; adb shell wm dismiss-keyguard; sleep 1
     adb shell am start -W -n "$main"; sleep 4; picture 22a-back-in-app
     adb shell am force-stop app.onlylive
     step="mini player on the left"
@@ -248,6 +258,8 @@ first_start() {
     installed "$version"
     adb shell am start -W -n "$main"
     step="first-run popup"
+    # It comes with the first page, which can take a slow emulator most of a minute.
+    ready "Page drawn" 90
     see "Enable links"; tap "Later"
     adb shell am force-stop app.onlylive
 }
