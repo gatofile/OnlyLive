@@ -142,6 +142,20 @@ stream() {
     adb shell am start -W -n "$main"; sleep 5; picture 16-back
     adb logcat -d -s OnlyLive | grep -vF "Started extension" || true
 }
+# The way to the settings through Twitch's own profile page.
+profile() {
+    adb shell am start -W -a app.onlylive.HOME -n "$main"; sleep 15
+    adb shell input tap 890 2240; sleep 8; picture 08a-profile
+    if find_text "Open App" >/dev/null; then echo "::warning::Twitch still shows Open App"; fi
+    tap "Open settings"; picture 08b-profile-menu
+    tap "OnlyLive settings"; see "Done"; picture 08c-from-profile
+}
+step="settings from the profile page"
+profile || echo "::warning::The settings did not open from Twitch's profile page"
+adb shell am force-stop app.onlylive
+step="search"
+adb shell am start -W -a android.intent.action.VIEW -d "https://m.twitch.tv/search?term=chess" -p app.onlylive; sleep 15; picture 08d-search
+adb shell am force-stop app.onlylive
 step="stream"
 stream
 adb shell am force-stop app.onlylive

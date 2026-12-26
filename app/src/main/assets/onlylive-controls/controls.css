@@ -16,3 +16,21 @@
     font-weight: 600;
     cursor: pointer;
 }
+
+/* Ways to Twitch's own app: buttons, the row in the menu, and a tab whose page is nothing else. */
+a[href*="open_in_app"],
+a[href*="utm_campaign=mweb_upsell"],
+div:has(> a[href*="user_menu_open_in_app"]),
+a[href="/"] ~ a[href="/activity"]:has(~ a[href="/home"]) {
+    display: none !important;
+}
+
+/* Twitch moves the focus to the title of a new page and draws a frame around it. */
+h1[tabindex="-1"], h2[tabindex="-1"] {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+#onlylive-menu-button {
+    cursor: pointer;
+}

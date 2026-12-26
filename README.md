@@ -9,7 +9,7 @@ browser profile, playback controls, ad filters, and GitHub update prompts.
 - uBlock Origin filters page ads and trackers. The bundled NoAds for Twitch extension
   attempts to filter ads in live streams on the mobile site. Twitch can change ad delivery and
   some breaks may still show ads or briefly buffer.
-- Open **Twitch → Settings → OnlyLive settings** to manage extensions, reload
+- Open **Profile → the gear in the upper right corner → OnlyLive settings** to manage extensions, reload
   Twitch, or check for updates. The launcher shortcut is also available.
 - Pull down past the top of a page and release to refresh it. Tap the Twitch
   logo to open or refresh Home.

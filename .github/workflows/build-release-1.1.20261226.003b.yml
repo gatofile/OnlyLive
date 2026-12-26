@@ -1,24 +1,26 @@
 # On the test branch it builds, signs and tests. Only main publishes.
-name: Build and publish OnlyLive 1.1.20261226.001
+name: Build and publish OnlyLive 1.1.20261226.003b
 
 on:
   push:
     branches: [main, "claude/**"]
     paths:
-      - ".github/workflows/build-release-1.1.20261226.001.yml"
+      - ".github/workflows/build-release-1.1.20261226.003b.yml"
+      - "tests/device.sh"
+      - "app/**"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: onlylive-1.1.20261226.001-release-${{ github.ref_name }}
+  group: onlylive-1.1.20261226.003b-release-${{ github.ref_name }}
   cancel-in-progress: false
 
 env:
-  TAG: v1.1.20261226.001
-  VERSION: 1.1.20261226.001
-  APK: OnlyLive-1.1.20261226.001.apk
+  TAG: v1.1.20261226.003b
+  VERSION: 1.1.20261226.003b
+  APK: OnlyLive-1.1.20261226.003b.apk
   EXPECTED_CERT: 91bb81df078ce6d1b473247ebd7e67f1013fba2439b9af3c005f546f4c0cb8b7
   ANDROID_HOME: /usr/local/lib/android/sdk
 

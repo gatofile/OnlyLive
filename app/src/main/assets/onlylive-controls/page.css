@@ -1,12 +1,14 @@
 /* The black theme and the accent color of OnlyLive settings, through Twitch's own names for its colors. */
-html[data-onlylive-black], html[data-onlylive-black] :is(body, #root, [class*="tw-root--theme"]) {
+html[data-onlylive-black]:not(.tw-root--theme-light), html[data-onlylive-black]:not(.tw-root--theme-light) :is(body, #root, [class*="tw-root--theme"]:not(.tw-root--theme-light)) {
     --color-background-body: #000 !important;
     --color-background-base: #000 !important;
     --color-background-alt: #0a0a0c !important;
     --color-background-alt-2: #111114 !important;
     --color-background-float: #111114 !important;
 }
-html[data-onlylive-black], html[data-onlylive-black] body { background-color: #000 !important; }
+html[data-onlylive-black]:not(.tw-root--theme-light), html[data-onlylive-black]:not(.tw-root--theme-light) body { background-color: #000 !important; }
+/* Twitch's light theme has dark text: it stays light, with the darker tone of the accent. */
+html[data-onlylive-accent].tw-root--theme-light { --ol-accent: var(--ol-button) !important; }
 html[data-onlylive-accent], html[data-onlylive-accent] :is(body, #root, [class*="tw-root--theme"]) {
     --color-background-accent: var(--ol-button) !important;
     --color-background-button-primary-default: var(--ol-button) !important;
@@ -57,12 +59,19 @@ html[data-onlylive-pip] body [data-onlylive-pip-part="video"] {
     z-index: 2147483647 !important;
 }
 
-/* An update is waiting: a dot on the way to OnlyLive settings. */
-html[data-onlylive-update] #onlylive-settings-button::after {
+/* An update is waiting: a dot on every step of the way to OnlyLive settings. */
+html[data-onlylive-update] :is(#onlylive-settings-button, .onlylive-menu-label, div[style*="border-radius: 50%"] > button:has(path[d^="M12 10a2 2 0 1 0 0 4 2 2"]))::after {
     content: "";
+    display: inline-block;
     width: 10px;
     height: 10px;
     margin-inline-start: 8px;
     border-radius: 50%;
     background: var(--ol-accent, #00aff0);
+}
+html[data-onlylive-update] div[style*="border-radius: 50%"] > button:has(path[d^="M12 10a2 2 0 1 0 0 4 2 2"]) { position: relative !important; }
+html[data-onlylive-update] div[style*="border-radius: 50%"] > button:has(path[d^="M12 10a2 2 0 1 0 0 4 2 2"])::after {
+    position: absolute;
+    top: 4px;
+    inset-inline-end: 4px;
 }

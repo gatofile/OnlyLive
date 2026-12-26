@@ -1,0 +1,6 @@
+• OnlyLive settings are on the profile page: tap the gear in the upper right corner
+• No more "Open in App" popup, and no "Open App" buttons
+• The Activity tab is gone: its page only asked for Twitch's own app
+• Black theme: text stays readable when Twitch's Dark Theme is off
+• No more frame around the name of a channel
+• A dot on the gear shows that an update is waiting

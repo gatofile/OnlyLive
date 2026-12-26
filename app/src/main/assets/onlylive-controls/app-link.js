@@ -3,6 +3,9 @@
     'use strict';
     let port = null, retry = null, waits = 0;
 
+    // Twitch asks once a visit to open its own app, unless it was told no already.
+    try { sessionStorage.setItem('twilight.mweb-upsell-dismissed', 'true'); } catch (_) { /* Then it asks. */ }
+
     // The player can leave the page while it plays, so remember what was played.
     const played = [], ownVolumes = new WeakMap();
     let level = 1;

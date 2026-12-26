@@ -25,11 +25,47 @@
         else if (button.parentElement !== panel) panel.prepend(button);
     }
 
+    // The menu behind the gear of Twitch's profile page: OnlyLive's settings take the place of "Open in App".
+    const GEAR = ['M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z', 'M10.9 1h2.2v.228a3.362 3.362 0 0 0 5.739 2.378L19 3.444l1.556 1.555-.161.162a3.362 3.362 0 0 0 2.377 5.739H23v2.2h-.228a3.362 3.362 0 0 0-2.377 5.74l.161.16L19 20.557l-.16-.161a3.362 3.362 0 0 0-5.74 2.377V23h-2.2v-.228a3.362 3.362 0 0 0-5.74-2.377l-.16.16L3.444 19l.161-.16a3.362 3.362 0 0 0-2.377-5.74H1v-2.2h.228a3.362 3.362 0 0 0 2.377-5.739L3.445 5 5 3.444l.161.161A3.362 3.362 0 0 0 10.9 1.228V1ZM4.929 12 7 17l5 2.07L17 17l2.071-5L17 7l-5-2.071-5 2.07-2.071 5Z'];
+    function syncMenu() {
+        const find = part => document.querySelector(`[role="dialog"] ${part}`)?.parentElement;
+        const plain = find('a[href="/subscriptions"]');
+        const place = find('a[href*="user_menu_open_in_app"]') || plain;
+        if (!place || place.parentElement.querySelector('#onlylive-menu-button')) return;
+        // A copy of a row of Twitch's looks like one, whatever its styles are called today.
+        const row = (plain || place).cloneNode(true);
+        const entry = document.createElement('button');
+        entry.type = 'button';
+        entry.id = 'onlylive-menu-button';
+        entry.append(...row.firstElementChild.childNodes);
+        row.replaceChildren(entry);
+        const words = document.createTreeWalker(entry, NodeFilter.SHOW_TEXT).nextNode();
+        if (words) words.data = 'OnlyLive settings';
+        else entry.append('OnlyLive settings');
+        words?.parentElement.classList.add('onlylive-menu-label');
+        entry.querySelector('svg')?.replaceChildren(...GEAR.map(line => {
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', line);
+            path.setAttribute('fill-rule', 'evenodd');
+            return path;
+        }));
+        entry.addEventListener('click', event => {
+            if (!event.isTrusted) return;
+            event.preventDefault();
+            event.stopPropagation();
+            // The handle on top closes the menu, so that it is gone on the way back.
+            const close = entry.closest('[role="dialog"]')?.querySelector('button');
+            if (close !== entry) close?.click();
+            send('open-settings');
+        });
+        place.before(row);
+    }
+
     let pending = false;
     function scheduleSettings() {
         if (pending) return;
         pending = true;
-        requestAnimationFrame(() => { pending = false; syncSettings(); });
+        requestAnimationFrame(() => { pending = false; syncSettings(); syncMenu(); });
     }
 
     new MutationObserver(scheduleSettings).observe(document.documentElement, {
@@ -37,6 +73,7 @@
     });
     window.addEventListener('popstate', scheduleSettings);
     syncSettings();
+    syncMenu();
 
     const logo = '[data-a-target="home-link"], [data-a-target="twitch-logo"], '
         + '[aria-label="Go to the Twitch home page"], header a[href="/"], nav a[href="/"]';

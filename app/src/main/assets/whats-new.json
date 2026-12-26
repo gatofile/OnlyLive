@@ -1,5 +1,12 @@
 [
  {
+  "tag_name": "v1.1.20261226.003b",
+  "draft": false,
+  "prerelease": true,
+  "published_at": "2026-12-26T18:47:27Z",
+  "body": "• OnlyLive settings are on the profile page: tap the gear in the upper right corner\n• No more \"Open in App\" popup, and no \"Open App\" buttons\n• The Activity tab is gone: its page only asked for Twitch's own app\n• Black theme: text stays readable when Twitch's Dark Theme is off\n• No more frame around the name of a channel\n• A dot on the gear shows that an update is waiting"
+ },
+ {
   "tag_name": "v1.1.20261226.001",
   "draft": false,
   "prerelease": false,

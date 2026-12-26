@@ -17,7 +17,14 @@ const PAGES = {
     // As on Twitch: the player lies in a scrolling page, below a transparent layer that takes the touches.
     '/nested': `<div role="dialog" style="position:fixed;inset:0;overflow-y:auto">${VIDEO('position:absolute;inset:0;width:100vw;height:100vh', 'muted').replace('transform:translateY(0);', '')}
 <div style="position:absolute;inset:0;z-index:2"></div><div id="chat" style="position:absolute;z-index:3;left:0;top:500px;width:200px;height:100px;overflow-y:auto"><p style="height:900px">Chat</p></div><div style="height:3000px"></div></div>`,
-    '/settings': '<main>Account</main>'
+    '/settings': '<main>Account</main>',
+    // The profile page, its menu and the tabs, in the shape Twitch gives them.
+    '/home': `<main><h1 tabindex="-1">Profile</h1><a id="top" href="https://twitch.tv/home?tt_content=logged_out_profile_page_open_in_app&utm_campaign=mweb_upsell">Open App</a>
+<div style="border-radius: 50%;"><button id="gear" aria-label="Open settings"><svg><path d="M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"></path></svg></button></div></main>
+<div id="tabs"><a href="/">Home</a><a href="/directory">Browse</a><a href="/activity">Activity</a><a href="/home">Profile</a></div>
+<script>document.querySelector('#gear').onclick = () => { const sheet = document.createElement('div'); sheet.setAttribute('role', 'dialog');
+sheet.innerHTML = '<button id="handle">-</button><div id="rows"><div><a href="https://twitch.tv/home?tt_content=user_menu_open_in_app"><i><svg><path d="M1 1"/></svg></i><b>Open in App</b></a></div><div><button>Help and Legal</button></div><div><a href="/subscriptions"><i><svg><path d="M2 2"/></svg></i><b>Subscriptions</b><i><svg><path d="M3 3"/></svg></i></a></div></div>';
+document.body.append(sheet); document.querySelector('#handle').onclick = () => sheet.remove(); };</script>`
 };
 const variant = (name, size, url) => `#EXT-X-MEDIA:TYPE=VIDEO,GROUP-ID="${name}",NAME="${name}",AUTOSELECT=YES,DEFAULT=YES
 #EXT-X-STREAM-INF:BANDWIDTH=1,${size ? `RESOLUTION=${size},` : ''}CODECS="avc1.4D401F,mp4a.40.2",VIDEO="${name}",FRAME-RATE=60.000
@@ -163,6 +170,36 @@ const names = text => [...text.matchAll(/ttvnw\.net\/(\w+)\.m3u8/g)].map(([, nam
             assert.equal(await dot(), 'none');
             await send(page, { type: 'update', available: true });
             assert.equal(await dot(), '""');
+        },
+        async 'the menu of the profile page leads to the settings, and nothing to the other app'() {
+            const page = await open('/home');
+            assert.equal(await page.evaluate(() => sessionStorage.getItem('twilight.mweb-upsell-dismissed')), 'true');
+            const shown = selector => page.evaluate(selector => [...document.querySelectorAll(selector)].filter(part => part.offsetWidth).map(part => part.textContent), selector);
+            assert.deepEqual(await shown('#top'), []);
+            assert.deepEqual(await shown('#tabs a'), ['Home', 'Browse', 'Profile']);
+            const dot = selector => page.evaluate(selector => getComputedStyle(document.querySelector(selector), '::after').content, selector);
+            assert.equal(await dot('#gear'), 'none');
+            await send(page, { type: 'update', available: true });
+            assert.equal(await dot('#gear'), '""');
+            for (let time = 1; time <= 2; time++) {
+                await page.tap('#gear');
+                await page.waitForSelector('#onlylive-menu-button');
+                assert.deepEqual(await shown('#rows > div'), ['OnlyLive settings', 'Help and Legal', 'Subscriptions']);
+                assert.equal(await dot('.onlylive-menu-label'), '""');
+                await page.tap('#onlylive-menu-button');
+                assert.deepEqual(await page.evaluate(() => app.asked), Array(time).fill('open-settings'));
+                assert.equal(await page.locator('[role="dialog"]').count(), 0);
+            }
+        },
+        async 'the black theme leaves the light one of Twitch readable'() {
+            const page = await open('/somebody');
+            await send(page, { type: 'theme', black: true, accent: '#3ddc84', button: '#1f7043' });
+            const accent = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-text-link').trim());
+            assert.equal(await color(page, 'body'), 'rgb(0, 0, 0)');
+            assert.equal(await accent(), '#3ddc84');
+            await page.evaluate(() => { document.documentElement.className = 'tw-root--theme-light'; });
+            assert.notEqual(await color(page, 'body'), 'rgb(0, 0, 0)');
+            assert.equal(await accent(), '#1f7043');
         },
         async 'the highest quality holds for streams and past broadcasts'() {
             const page = await open('/somebody');
