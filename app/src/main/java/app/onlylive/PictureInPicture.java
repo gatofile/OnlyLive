@@ -26,12 +26,17 @@ final class PictureInPicture {
         offered = activity.getPackageManager().hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE);
     }
 
+    private String size = "";
+
     /** What the page says: the size of the playing video and its place on the page, or null when nothing plays. */
     void showsVideo(JSONObject state) {
         int width = state == null ? 0 : state.optInt("width"), height = state == null ? 0 : state.optInt("height");
         boolean plays = width > 0 && height > 0;
         video = plays && activity.app.video.on(VideoChoices.PIP);
         if (plays) {
+            // For a problem report, and to see that the quality limit holds.
+            String now = width + "x" + height;
+            if (!now.equals(size)) { size = now; EventLog.i("OnlyLive", "Video of " + now); }
             shape = shape(width, height);
             int[] corner = new int[2];
             page.get().getLocationOnScreen(corner);

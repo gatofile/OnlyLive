@@ -108,6 +108,35 @@ step="sleep timer"
 adb shell am start -W -a app.onlylive.SLEEP -n "$main"; see "Sleep timer"; picture 05-sleep-timer
 adb shell am force-stop app.onlylive
 
+step="colors and quality"
+settings; tap "More settings"; tap "Highest quality on Wi-Fi"; tap "480p"; sleep 1
+tap "Black theme"; tap "Accent color"; picture 06-colors; tap "Green"; sleep 1
+picture 07-more-settings
+adb shell am force-stop app.onlylive
+
+# Twitch decides what it shows, so these are only looked at.
+stream() {
+    adb logcat -c
+    adb shell am start -W -a app.onlylive.HOME -n "$main"
+    sleep 25; picture 08-home
+    adb shell input tap 240 630
+    sleep 25; picture 09-stream
+    adb logcat -d -s OnlyLive:I | grep -F "Video of" || echo "No video"
+    adb shell settings put system accelerometer_rotation 0
+    adb shell settings put system user_rotation 1; sleep 6; picture 10-sideways
+    adb shell input swipe 1900 800 1900 400 1500 & sleep 1; picture 11-volume; wait $! || true
+    adb shell input swipe 500 800 500 400 1500 & sleep 1; picture 12-brightness; wait $! || true
+    adb shell settings put system user_rotation 0; sleep 5; picture 13-upright
+    adb shell input keyevent 3; sleep 6; picture 14-small-window
+    adb shell dumpsys activity activities | grep -m2 -iE "mode=pinned|mInPictureInPictureMode=true" || echo "Not in picture-in-picture"
+    sleep 10; picture 15-small-window-later
+    adb shell am start -W -n "$main"; sleep 5; picture 16-back
+    adb logcat -d -s OnlyLive | grep -vF "Started extension" || true
+}
+step="stream"
+stream
+adb shell am force-stop app.onlylive
+
 step="link settings"
 if adb shell pm path tv.twitch.android.app | grep -q "^package:"; then
     adb shell pm set-app-links-allowed --user 0 --package tv.twitch.android.app false
@@ -127,10 +156,6 @@ step="link while open"
 adb logcat -c
 adb shell am start -W "${view[@]}" -d https://www.twitch.tv/monstercat -p app.onlylive
 wait_for_log "Opened incoming Twitch link"
-# Twitch decides what it plays on an emulator, so these are only looked at.
-sleep 30; picture 06-stream
-adb shell input keyevent 3; sleep 5; picture 07-left-while-it-plays
-adb shell dumpsys activity activities | grep -m3 -iE "pinned|mInPictureInPictureMode=true" || echo "Not in picture-in-picture"
 step="shared link"
 adb logcat -c
 adb shell am start -W -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT https://www.twitch.tv/example -p app.onlylive
