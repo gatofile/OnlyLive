@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# Tests on a connected emulator, after an update from the previous release.
-# tests/device.sh PREVIOUS_APK PREVIOUS_VERSION APK VERSION
+# Tests on a connected emulator. The two parts run on two emulators at the same time:
+#   app     the update from the previous release, the first-run popup, the settings and links
+#   twitch  the colors, and what OnlyLive does on Twitch's own pages
+# tests/device.sh PART PREVIOUS_APK PREVIOUS_VERSION APK VERSION
 set -euo pipefail
-previous=$1 previous_version=$2 apk=$3 version=$4
+part=$1 previous=$2 previous_version=$3 apk=$4 version=$5
+case "$part" in app | twitch) ;; *) echo "Unknown part: $part" >&2; exit 2 ;; esac
 main=app.onlylive/app.onlylive.MainActivity
 mkdir -p device-results
 
@@ -37,6 +40,18 @@ wait_for_log() {
     done
     return 1
 }
+# Starts OnlyLive with an empty log, so that what is read there is about this start.
+start() { adb logcat -c; adb shell am start -W "$@"; }
+# Goes on as soon as the log says so, and after that many tries in any case.
+ready() {
+    for _ in $(seq 1 "$2"); do
+        if adb logcat -d -s OnlyLive:I | grep -F "$1" >/dev/null; then return 0; fi
+        sleep 1
+    done
+    echo "::warning::Not in the log after $2 tries: $1"
+}
+# Twitch draws the page first and fills it after that.
+page() { ready "Page drawn" 30; sleep "${1:-5}"; }
 installed() { adb shell dumpsys package app.onlylive | grep -F "versionName=$1"; }
 # Prints the middle of the first thing on the screen with that text.
 find_text() {
@@ -67,60 +82,80 @@ tap() {
 adb shell settings put global hide_error_dialogs 1
 adb shell settings put secure immersive_mode_confirmations confirmed
 
-step="install $previous_version"
-adb install --no-streaming "$previous"
-installed "$previous_version"
-adb shell am start -W -n "$main"
-sleep 8
-adb shell am force-stop app.onlylive
-adb shell sync
-
-step="upgrade to $version"
-adb push "$apk" /data/local/tmp/OnlyLive-update.apk
-adb shell pm install -r /data/local/tmp/OnlyLive-update.apk | tee upgrade-result.txt
-grep -Fx Success upgrade-result.txt
-adb shell rm -f /data/local/tmp/OnlyLive-update.apk
-installed "$version"
-adb logcat -c
-adb shell am start -W -n "$main"
-for extension in ublock twitch-filter onlylive-controls; do
-    step="start extension $extension"
-    wait_for_log "Started extension: $extension"
-done
-adb shell pidof app.onlylive
-
-step="first-run popup"
-adb shell pm clear app.onlylive
-adb shell am start -W -n "$main"
-bash tests/link-prompt.sh
-sleep 15
-picture 01-home
-
-step="settings"
 settings() { adb shell am start -W -a app.onlylive.SETTINGS -n "$main"; see "Done"; }
-settings; picture 02-settings
-adb shell input swipe 540 1700 540 500 400; sleep 1; picture 03-settings-below
-step="what's new"
-tap "What's new"; see "Swipe up or down on the video"; picture 04-whats-new
-adb shell input keyevent 4; sleep 1
-adb shell am force-stop app.onlylive
-step="sleep timer"
-adb shell am start -W -a app.onlylive.SLEEP -n "$main"; see "Sleep timer"; picture 05-sleep-timer
-adb shell am force-stop app.onlylive
 
-step="colors and quality"
-settings; tap "More settings"; tap "Highest quality on Wi-Fi"; tap "480p"; sleep 1
-tap "Black theme"; tap "Accent color"; picture 06-colors; tap "Green"; sleep 1
-picture 07-more-settings
-adb shell am force-stop app.onlylive
+app_part() {
+    step="install $previous_version"
+    adb install --no-streaming "$previous"
+    installed "$previous_version"
+    start -n "$main"
+    page 1
+    adb shell am force-stop app.onlylive
+    adb shell sync
+
+    step="upgrade to $version"
+    adb push "$apk" /data/local/tmp/OnlyLive-update.apk
+    adb shell pm install -r /data/local/tmp/OnlyLive-update.apk | tee upgrade-result.txt
+    grep -Fx Success upgrade-result.txt
+    adb shell rm -f /data/local/tmp/OnlyLive-update.apk
+    installed "$version"
+    adb logcat -c
+    adb shell am start -W -n "$main"
+    for extension in ublock twitch-filter onlylive-controls; do
+        step="start extension $extension"
+        wait_for_log "Started extension: $extension"
+    done
+    adb shell pidof app.onlylive
+
+    step="first-run popup"
+    adb shell pm clear app.onlylive
+    adb shell am start -W -n "$main"
+    bash tests/link-prompt.sh
+    page; picture 01-home
+
+    step="settings"
+    settings; picture 02-settings
+    adb shell input swipe 540 1700 540 500 400; sleep 1; picture 03-settings-below
+    step="what's new"
+    tap "What's new"; see "Swipe up or down on the video"; picture 04-whats-new
+    adb shell input keyevent 4; sleep 1
+    adb shell am force-stop app.onlylive
+    step="sleep timer"
+    adb shell am start -W -a app.onlylive.SLEEP -n "$main"; see "Sleep timer"; picture 05-sleep-timer
+    adb shell am force-stop app.onlylive
+
+    step="link settings"
+    if adb shell pm path tv.twitch.android.app | grep -q "^package:"; then
+        adb shell pm set-app-links-allowed --user 0 --package tv.twitch.android.app false
+    fi
+    adb shell pm set-app-links-allowed --user 0 --package app.onlylive true
+    adb shell pm set-app-links-user-selection --user 0 --package app.onlylive true twitch.tv www.twitch.tv m.twitch.tv clips.twitch.tv
+    adb shell pm get-app-link-owners --user 0 twitch.tv www.twitch.tv m.twitch.tv clips.twitch.tv | tee owners.txt
+    test "$(grep -c USER_SELECTION owners.txt)" -eq 4
+    test "$(grep -c app.onlylive owners.txt)" -eq 4
+
+    view=(-a android.intent.action.VIEW -c android.intent.category.DEFAULT -c android.intent.category.BROWSABLE)
+    step="link while closed"
+    adb logcat -c
+    adb shell am start -W "${view[@]}" -d https://clips.twitch.tv/ExampleClip -p app.onlylive
+    wait_for_log "Opened incoming Twitch link"
+    step="link while open"
+    adb logcat -c
+    adb shell am start -W "${view[@]}" -d https://www.twitch.tv/monstercat -p app.onlylive
+    wait_for_log "Opened incoming Twitch link"
+    step="shared link"
+    adb logcat -c
+    adb shell am start -W -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT https://www.twitch.tv/example -p app.onlylive
+    wait_for_log "Opened incoming Twitch link"
+    adb shell pidof app.onlylive
+}
 
 # Twitch decides what it shows, so these are only looked at.
 stream() {
-    adb logcat -c
-    adb shell am start -W -a app.onlylive.HOME -n "$main"
-    sleep 25; picture 08-home
+    start -a app.onlylive.HOME -n "$main"
+    page 8; picture 08-home
     adb shell input tap 240 630
-    sleep 25; picture 09-stream
+    ready "Video of" 25; sleep 4; picture 09-stream
     adb logcat -d -s OnlyLive:I | grep -F "Video of" || echo "No video"
     # Twitch asks a visitor for an account over the video.
     for _ in 1 2 3; do find_text "Continue watching" >/dev/null && tap "Continue watching"; sleep 1; done
@@ -144,8 +179,8 @@ stream() {
 }
 # The way to the settings through Twitch's own profile page.
 profile() {
-    adb shell am start -W -a app.onlylive.HOME -n "$main"; sleep 15
-    adb shell input tap 890 2240; sleep 8; picture 08a-profile
+    start -a app.onlylive.HOME -n "$main"; page
+    adb shell input tap 890 2240; sleep 5; picture 08a-profile
     if find_text "Open App" >/dev/null; then echo "::warning::Twitch still shows Open App"; fi
     tap "Open settings"; picture 08b-profile-menu
     find_text "OnlyLive settings" || { echo "Not readable, but on the screen there is:"; grep -oE '(text|content-desc)="[^"]+"' ui.xml | sort -u; } || true
@@ -153,43 +188,37 @@ profile() {
     adb shell input tap 300 1780; sleep 3; picture 08c-from-profile
     see "Done"
 }
-step="settings from the profile page"
-profile
-adb shell am force-stop app.onlylive
-step="search"
-adb shell am start -W -a android.intent.action.VIEW -d "https://m.twitch.tv/search?term=chess" -p app.onlylive; sleep 15; picture 08d-search
-adb shell am force-stop app.onlylive
-step="stream"
-stream
-adb shell am force-stop app.onlylive
 
-step="link settings"
-if adb shell pm path tv.twitch.android.app | grep -q "^package:"; then
-    adb shell pm set-app-links-allowed --user 0 --package tv.twitch.android.app false
-fi
-adb shell pm set-app-links-allowed --user 0 --package app.onlylive true
-adb shell pm set-app-links-user-selection --user 0 --package app.onlylive true twitch.tv www.twitch.tv m.twitch.tv clips.twitch.tv
-adb shell pm get-app-link-owners --user 0 twitch.tv www.twitch.tv m.twitch.tv clips.twitch.tv | tee owners.txt
-test "$(grep -c USER_SELECTION owners.txt)" -eq 4
-test "$(grep -c app.onlylive owners.txt)" -eq 4
+twitch_part() {
+    step="install $version"
+    adb install --no-streaming "$apk"
+    installed "$version"
+    adb shell am start -W -n "$main"
+    step="first-run popup"
+    see "Enable links"; tap "Later"
+    adb shell am force-stop app.onlylive
 
-view=(-a android.intent.action.VIEW -c android.intent.category.DEFAULT -c android.intent.category.BROWSABLE)
-step="link while closed"
-adb logcat -c
-adb shell am start -W "${view[@]}" -d https://clips.twitch.tv/ExampleClip -p app.onlylive
-wait_for_log "Opened incoming Twitch link"
-step="link while open"
-adb logcat -c
-adb shell am start -W "${view[@]}" -d https://www.twitch.tv/monstercat -p app.onlylive
-wait_for_log "Opened incoming Twitch link"
-step="shared link"
-adb logcat -c
-adb shell am start -W -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT https://www.twitch.tv/example -p app.onlylive
-wait_for_log "Opened incoming Twitch link"
-adb shell pidof app.onlylive
+    step="colors and quality"
+    settings; tap "More settings"; tap "Highest quality on Wi-Fi"; tap "480p"; sleep 1
+    tap "Black theme"; tap "Accent color"; picture 06-colors; tap "Green"; sleep 1
+    picture 07-more-settings
+    adb shell am force-stop app.onlylive
+
+    step="settings from the profile page"
+    profile
+    adb shell am force-stop app.onlylive
+    step="search"
+    start -a android.intent.action.VIEW -d "https://m.twitch.tv/search?term=chess" -p app.onlylive; page 6; picture 08d-search
+    adb shell am force-stop app.onlylive
+    step="stream"
+    stream
+    adb shell am force-stop app.onlylive
+}
+
+"${part}_part"
 
 step="no crash or freeze of OnlyLive"
 sleep 2
 if grep -aE "ANR in (Window\{[^}]* )?(ActivityRecord\{[^}]* )?app\.onlylive|Process: app\.onlylive" device-results/logcat.txt; then exit 1; fi
 grep -aE "OnlyLive|GeckoConsole.*onlylive" device-results/logcat.txt | tail -60 || true
-echo "PASS: update, popup, settings and links on a device"
+echo "PASS: the $part part on a device"

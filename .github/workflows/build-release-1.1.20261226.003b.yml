@@ -1,14 +1,19 @@
-# On the test branch it builds, signs and tests. Only main publishes.
+# On a claude/ branch it builds, signs and tests. Only main publishes: the APK that a branch tested when the code is
+# exactly the same, or else one that it builds and tests itself. A version that is out already is left alone.
 name: Build and publish OnlyLive 1.1.20261226.003b
 
 on:
   push:
     branches: [main, "claude/**"]
     paths:
-      - ".github/workflows/build-release-1.1.20261226.003b.yml"
+      - ".github/workflows/build-release-*.yml"
+      - "app/**"
+      - "scripts/**"
+      - "tests/**"
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
@@ -23,7 +28,36 @@ env:
   ANDROID_HOME: /usr/local/lib/android/sdk
 
 jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      released: ${{ steps.plan.outputs.released }}
+      tested: ${{ steps.plan.outputs.tested }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: See what is left to do
+        id: plan
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/plan-release.sh "$TAG" >> "$GITHUB_OUTPUT"
+  pages:
+    needs: plan
+    if: needs.plan.outputs.released != 'true' && !needs.plan.outputs.tested
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check what OnlyLive adds to Twitch's pages
+        run: |
+          mkdir "$RUNNER_TEMP/browser" && cd "$RUNNER_TEMP/browser"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
+          node "$GITHUB_WORKSPACE/tests/page-scripts.cjs"
   release:
+    needs: plan
+    if: needs.plan.outputs.released != 'true' && !needs.plan.outputs.tested
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -39,14 +73,6 @@ jobs:
           java -cp "$RUNNER_TEMP" app.onlylive.UpdateInfoTest
           java -cp "$RUNNER_TEMP" app.onlylive.UpdateDownloadTest
           java -cp "$RUNNER_TEMP" app.onlylive.TwitchLinkTest
-      - name: Check what OnlyLive adds to Twitch's pages
-        run: |
-          mkdir "$RUNNER_TEMP/browser" && cd "$RUNNER_TEMP/browser"
-          npm init -y >/dev/null
-          npm install --no-audit --no-fund playwright
-          npx playwright install --with-deps chromium
-          export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
-          node "$GITHUB_WORKSPACE/tests/page-scripts.cjs"
       - name: Install Android SDK components
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || test "${PIPESTATUS[1]}" = 0
@@ -90,9 +116,14 @@ jobs:
             ${{ env.APK }}
             update.json
   upgrade:
+    name: device (${{ matrix.part }})
     needs: release
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [app, twitch]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -122,11 +153,11 @@ jobs:
           ram-size: 6144M
           cores: 4
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swangle_indirect -no-snapshot
-          script: bash tests/device.sh previous.apk "$PREVIOUS" "$APK" "$VERSION"
+          script: bash tests/device.sh ${{ matrix.part }} previous.apk "$PREVIOUS" "$APK" "$VERSION"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: device-results
+          name: device-results-${{ matrix.part }}
           retention-days: 7
           path: device-results
       - name: Print small pictures of the app
@@ -147,16 +178,22 @@ jobs:
               print("PICTURE", path.name, base64.b64encode(out.getvalue()).decode())
           PY
   publish:
-    needs: [release, upgrade]
-    if: github.ref == 'refs/heads/main'
+    needs: [plan, pages, release, upgrade]
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' && needs.plan.result == 'success' &&
+      needs.plan.outputs.released != 'true' && (needs.plan.outputs.tested ||
+      (needs.pages.result == 'success' && needs.release.result == 'success' && needs.upgrade.result == 'success'))
     runs-on: ubuntu-24.04
     permissions:
+      actions: read
       contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: signed-release
+          run-id: ${{ needs.plan.outputs.tested || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}

@@ -38,6 +38,7 @@ print("PASS: Enable links leads directly to Android link settings")
 PY
 adb shell input keyevent 4
 adb shell am force-stop app.onlylive
+adb logcat -c
 adb shell am start -W -n app.onlylive/app.onlylive.MainActivity
 sleep 3
 dump_ui
