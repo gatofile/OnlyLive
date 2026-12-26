@@ -67,7 +67,7 @@ for node in ET.parse("ui.xml").iter("node"):
 sys.exit(1)
 PY
 }
-see() { for _ in 1 2 3 4 5 6; do if find_text "$1" >/dev/null; then echo "Shown: $1"; return 0; fi; sleep 2; done; return 1; }
+see() { for _ in 1 2 3 4 5 6; do if find_text "$1" >/dev/null; then echo "Shown: $1"; return 0; fi; if [ -s ui.xml ]; then bash tests/launcher-message.sh ui.xml; fi; sleep 2; done; return 1; }
 # Goes down a list until the text is there, then taps it.
 tap() {
     local at
