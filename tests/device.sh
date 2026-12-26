@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Tests on a connected emulator. The two parts run on two emulators at the same time:
+# Tests on a connected emulator. The parts run on an emulator each, at the same time:
 #   app     the update from the previous release, the first-run popup, the settings and links
 #   twitch  the colors, and what OnlyLive does on Twitch's own pages
+#   mini    the mini player, audio only, and movement when a stream opens and closes
 # tests/device.sh PART PREVIOUS_APK PREVIOUS_VERSION APK VERSION
 set -euo pipefail
 part=$1 previous=$2 previous_version=$3 apk=$4 version=$5
-case "$part" in app | twitch) ;; *) echo "Unknown part: $part" >&2; exit 2 ;; esac
+case "$part" in app | twitch | mini) ;; *) echo "Unknown part: $part" >&2; exit 2 ;; esac
 main=app.onlylive/app.onlylive.MainActivity
 mkdir -p device-results
 
@@ -178,21 +179,26 @@ stream() {
     adb logcat -d -s OnlyLive | grep -vF "Started extension" || true
 }
 # Leaving a stream and coming back to it. Also only looked at.
+# Pictures one after the other, as fast as the emulator can.
+moving() {
+    adb shell "$2 & for n in 1 2 3 4 5 6 7; do screencap -p /sdcard/$1-\$n.png; done; wait"
+    for n in 1 2 3 4 5 6 7; do adb pull "/sdcard/$1-$n.png" "device-results/$1-$n.png" >/dev/null; done
+}
 sound() { echo "$1: $(adb shell dumpsys audio | grep -c 'state:started') sounds started"; }
 mini() {
     start -a app.onlylive.HOME -n "$main"
     page 8
-    adb shell "input tap 240 630; sleep 0.25; screencap -p /sdcard/opening.png"
-    adb pull /sdcard/opening.png device-results/17-opening.png >/dev/null
+    moving 17-opening "input tap 240 630"
     ready "Video of" 25; sleep 4; sound "Stream"
-    adb shell input keyevent 4; sleep 4; picture 18-mini-after-back; sound "Mini player"
+    moving 17-closing "input keyevent 4"; sleep 4; picture 18-mini-after-back; sound "Mini player"
     sleep 6; picture 19-mini-later
     # The middle of the small player.
     adb shell input tap 780 1950; sleep 9; picture 20-opened-again; sound "Opened again"
     adb shell input swipe 540 350 540 1300 500; sleep 4; picture 21-mini-after-pull; sound "Mini player"
     adb shell input swipe 700 1950 1070 1950 200; sleep 2; picture 22-mini-closed; sound "Closed"
     adb shell am force-stop app.onlylive
-    settings; tap "Audio only"; picture 23-audio-setting; tap "Done"
+    settings; tap "More settings"; tap "Audio only"; picture 23-audio-setting
+    adb shell am force-stop app.onlylive
     start -a app.onlylive.HOME -n "$main"
     page 8
     adb shell input tap 240 630; sleep 15; picture 24-audio-only; sound "Audio only"
@@ -212,7 +218,7 @@ profile() {
     see "Done"
 }
 
-twitch_part() {
+first_start() {
     step="install $version"
     adb install --no-streaming "$apk"
     installed "$version"
@@ -220,7 +226,15 @@ twitch_part() {
     step="first-run popup"
     see "Enable links"; tap "Later"
     adb shell am force-stop app.onlylive
-
+}
+mini_part() {
+    first_start
+    step="mini player and audio only"
+    mini
+    adb shell am force-stop app.onlylive
+}
+twitch_part() {
+    first_start
     step="colors and quality"
     settings; tap "More settings"; tap "Highest quality on Wi-Fi"; tap "480p"; sleep 1
     tap "Black theme"; tap "Accent color"; picture 06-colors; tap "Green"; sleep 1
@@ -235,9 +249,6 @@ twitch_part() {
     adb shell am force-stop app.onlylive
     step="stream"
     stream
-    adb shell am force-stop app.onlylive
-    step="mini player and audio only"
-    mini
     adb shell am force-stop app.onlylive
 }
 

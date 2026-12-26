@@ -70,6 +70,8 @@
         for (const name of ['id', 'class', 'style', 'loading']) picture.removeAttribute(name);
         // No other size of it: that would have to load first.
         picture.removeAttribute('srcset');
+        // It is needed in the first frame.
+        picture.decoding = 'sync';
         picture.src = image.currentSrc || image.src;
         /** False when something else was opened meanwhile, or it took too long. */
         const until = async (test, longest) => {
