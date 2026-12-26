@@ -204,7 +204,7 @@ mini() {
     adb shell input tap 240 630; sleep 15; picture 24-audio-only; sound "Audio only"
     # The first tap shows the controls.
     sleep 5; adb shell "input tap 1015 350; sleep 1; input tap 1015 350"; sleep 4; picture 25-player-options
-    adb shell input keyevent 4; sleep 3; picture 25-player-options-closed; adb shell input keyevent 4; sleep 4; picture 26-audio-mini; sound "Audio only, mini player"
+    adb shell input keyevent 4; sleep 3; picture 26-audio-mini; sound "Audio only, mini player"
     adb logcat -d -s OnlyLive | grep -vF "Started extension" || true
 }
 # The way to the settings through Twitch's own profile page.
@@ -229,6 +229,8 @@ first_start() {
     adb shell am force-stop app.onlylive
 }
 mini_part() {
+    # The emulator starts with movement switched off, and pages respect that.
+    for scale in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global "$scale" 1; done
     first_start
     step="mini player and audio only"
     mini
