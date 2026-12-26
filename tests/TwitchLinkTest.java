@@ -12,6 +12,12 @@ public final class TwitchLinkTest {
         for (String invalid : new String[]{"https://twitch.tv.evil.test/a","https://twitch.tv@evil.test/a","https://evil@twitch.tv/a","https://twitch.tv:443/a","https://twitch.tv//evil.test","javascript:alert(1)","https://example.com","https://player.twitch.tv/"}) {
             if (TwitchLink.normalize(invalid) != null) throw new AssertionError(invalid);
         }
+        for (String stream : new String[]{"https://m.twitch.tv/example", "https://m.twitch.tv/videos/123?t=5s", "https://m.twitch.tv/homely"}) {
+            if (!TwitchLink.stream(stream)) throw new AssertionError(stream);
+        }
+        for (String list : new String[]{"https://m.twitch.tv/", "https://m.twitch.tv/home", "https://m.twitch.tv/directory/category/chess", "https://example.com/example", ""}) {
+            if (TwitchLink.stream(list)) throw new AssertionError(list);
+        }
         if (!"https://clips.twitch.tv/ExampleClip".equals(TwitchLink.fromSharedText("Watch this! (https://clips.twitch.tv/ExampleClip)"))) throw new AssertionError("Share");
         System.out.println("PASS: Twitch stream, VOD, clip, shared text and unsafe URL checks");
     }

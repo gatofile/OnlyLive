@@ -13,8 +13,25 @@ dump_ui() {
     return 1
 }
 
-sleep 2
-dump_ui
+# The popup comes with the page. On a slow emulator Android may first say that the launcher, not OnlyLive, does not answer.
+for _ in $(seq 1 15); do
+    dump_ui
+    if grep -qi 'text="Open Twitch links in OnlyLive"' prompt-ui.xml; then break; fi
+    python3 - <<'PY' > launcher-button.txt
+import re
+import xml.etree.ElementTree as ET
+nodes = list(ET.parse("prompt-ui.xml").iter("node"))
+says = " ".join(n.get("text", "") for n in nodes)
+if re.search(r"launcher\b.{0,20}(isn.t responding|keeps stopping)", says, re.I):
+    for n in nodes:
+        if n.get("text", "").lower() in ("wait", "close app"):
+            a, b, c, d = map(int, re.findall(r"\d+", n.get("bounds")))
+            print((a + c) // 2, (b + d) // 2)
+            break
+PY
+    if read -r x y < launcher-button.txt; then echo "Closing the message about the launcher"; adb shell input tap "$x" "$y"; fi
+    sleep 2
+done
 python3 - <<'PY' > prompt-button.txt
 import re
 import xml.etree.ElementTree as ET

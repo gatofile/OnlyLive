@@ -12,11 +12,12 @@
     function playingVideo() {
         const watching = !LISTS.test(location.pathname);
         return [...document.querySelectorAll('video')]
-            .filter(video => !video.paused && !video.ended && video.videoWidth > 0 && (watching || !video.muted && video.volume > 0))
+            .filter(video => !video.paused && !video.ended && video.videoWidth > 0 && (watching || video === page.mini?.video || !video.muted && video.volume > 0))
             .sort((a, b) => size(b) - size(a))[0] || null;
     }
     function tellVideo() {
-        const video = playingVideo();
+        // Sound alone has nothing to show in a small window.
+        const video = !alone && page.choices.audio && document.querySelector('video[data-onlylive-silent-picture]') ? null : playingVideo();
         if (alone && !video) return;
         let state = null;
         if (alone) state = { width: video.videoWidth, height: video.videoHeight }; // Its place in the small window says nothing.

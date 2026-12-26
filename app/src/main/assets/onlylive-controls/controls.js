@@ -77,7 +77,7 @@
 
     const logo = '[data-a-target="home-link"], [data-a-target="twitch-logo"], '
         + '[aria-label="Go to the Twitch home page"], header a[href="/"], nav a[href="/"]';
-    const blocked = 'input,textarea,select,video,[contenteditable="true"],[role="dialog"],[aria-modal="true"]';
+    const blocked = 'input,textarea,select,video,[contenteditable="true"],#onlylive-mini,[role="dialog"],[aria-modal="true"]';
     let pull = null;
     let lastRefresh = -Infinity;
 
@@ -94,14 +94,6 @@
         event.preventDefault();
         event.stopImmediatePropagation();
         refresh('refresh-home');
-    }, true);
-
-    // A long press on the logo is a way to the settings that does not need an account.
-    window.addEventListener('contextmenu', event => {
-        if (!event.isTrusted || document.fullscreenElement || !event.target.closest?.(logo)) return;
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        send('open-settings');
     }, true);
 
     function atTop(target) {

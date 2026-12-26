@@ -18,6 +18,36 @@ const PAGES = {
     '/nested': `<div role="dialog" style="position:fixed;inset:0;overflow-y:auto">${VIDEO('position:absolute;inset:0;width:100vw;height:100vh', 'muted').replace('transform:translateY(0);', '')}
 <div style="position:absolute;inset:0;z-index:2"></div><div id="chat" style="position:absolute;z-index:3;left:0;top:500px;width:200px;height:100px;overflow-y:auto"><p style="height:900px">Chat</p></div><div style="height:3000px"></div></div>`,
     '/settings': '<main>Account</main>',
+    // Lists and streams that change without loading a page, with a player that is ended when its page goes, as on Twitch.
+    '/directory': `<div id="page"></div><a href="/directory" style="position:fixed;bottom:0;left:0;height:56px;width:100%;background:#222">Browse</a><script>
+const lists = () => !/^\\/(?:one|two)$/.test(location.pathname), page = document.querySelector('#page');
+let player = null;
+function draw() {
+    const old = player;
+    page.replaceChildren();
+    if (old) setTimeout(() => old.delete());
+    player = null;
+    if (lists()) {
+        for (const name of ['one', 'two']) { const card = document.createElement('button'); card.id = name; card.innerHTML = '<img style="width:200px;height:112px" src="/previews-ttv/live_user_' + name + '-320x180.jpg">'; card.onclick = () => { history.pushState({ idx: 1 }, '', '/' + name); draw(); }; page.append(card); }
+        return;
+    }
+    const box = document.createElement('div'), video = document.createElement('video');
+    box.style.cssText = 'position:relative;height:225px;overflow:hidden';
+    video.style.cssText = 'width:400px;height:225px;display:block';
+    video.loop = true; video.muted = true; video.src = '/clip.webm';
+    const qualities = [{ name: '720p60', group: '720p60', height: 720 }, { name: '160p30', group: '160p30', height: 160 }, { name: 'Audio Only', group: 'audio_only', height: 0 }];
+    let quality = qualities[0], auto = true;
+    const made = player = { asked: [], getHTMLVideoElement: () => video, play: () => video.play(), pause: () => video.pause(), setMuted() {}, seekTo() {}, delete() { made.ended = true; video.removeAttribute('src'); video.load(); },
+        getQualities: () => qualities, getQuality: () => quality, setQuality: q => { quality = q; auto = false; made.asked.push(q.name); }, setAutoQualityMode: on => { auto = on; made.asked.push('auto ' + on); }, isAutoQualityMode: () => auto };
+    box['__reactFiber$x'] = { memoizedProps: {}, return: { memoizedProps: { mediaPlayerInstance: made }, return: null } };
+    (window.players ||= []).push(made);
+    box.append(video);
+    page.append(box);
+    video.play();
+}
+addEventListener('popstate', draw);
+draw();
+</script>`,
     // The profile page, its menu and the tabs, in the shape Twitch gives them.
     '/home': `<main><h1 tabindex="-1">Profile</h1><a id="top" href="https://twitch.tv/home?tt_content=logged_out_profile_page_open_in_app&utm_campaign=mweb_upsell">Open App</a>
 <div style="border-radius: 50%;"><button id="gear" aria-label="Open settings"><svg><path d="M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"></path></svg></button></div></main>
@@ -41,6 +71,7 @@ const names = text => [...text.matchAll(/ttvnw\.net\/(\w+)\.m3u8/g)].map(([, nam
         const url = new URL(route.request().url()), open = { 'Access-Control-Allow-Origin': '*' };
         if (url.pathname.endsWith('.webm')) return route.fulfill({ contentType: 'video/webm', body: readFileSync(join(__dirname, 'video.webm')) });
         if (/\/(?:channel\/hls|vod)\//.test(url.pathname)) return route.fulfill({ headers: open, body: MASTER });
+        if (url.pathname.endsWith('.jpg')) return route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"/>' });
         if (url.pathname.endsWith('.m3u8')) return route.fulfill({ headers: open, body: '#EXTM3U\n#EXTINF:2.000,live\nhttps://video.example.ttvnw.net/a.ts' });
         if (url.pathname === '/worker.js') return route.fulfill({ contentType: 'text/javascript',
             body: 'self.addEventListener("message", async event => { if (event.data.ask) self.postMessage({ text: await (await fetch(event.data.ask)).text() }); });' });
@@ -57,14 +88,14 @@ const names = text => [...text.matchAll(/ttvnw\.net\/(\w+)\.m3u8/g)].map(([, nam
         } };
     });
     await context.addInitScript(read('twitch-filter/script.js'));
-    await context.addInitScript(read('onlylive-controls/app-link.js') + '\n' + read('onlylive-controls/video.js'));
+    await context.addInitScript(['player', 'app-link', 'video', 'motion', 'mini', 'audio'].map(name => read(`onlylive-controls/${name}.js`)).join('\n'));
 
     const errors = [];
     async function open(path) {
         const page = await context.newPage();
         page.on('pageerror', error => errors.push(path + ': ' + error.message));
         await page.goto('https://m.twitch.tv' + path);
-        for (const name of ['controls.css', 'page.css']) await page.addStyleTag({ content: read('onlylive-controls/' + name) });
+        for (const name of ['controls.css', 'page.css', 'mini.css']) await page.addStyleTag({ content: read('onlylive-controls/' + name) });
         await page.evaluate(read('onlylive-controls/controls.js'));
         return page;
     }
@@ -78,7 +109,92 @@ const names = text => [...text.matchAll(/ttvnw\.net\/(\w+)\.m3u8/g)].map(([, nam
         if (release) await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
         await page.waitForTimeout(50);
     };
+    /** A stream that was opened from the list and plays. */
+    async function stream(page, name = 'one') {
+        await page.tap('#' + name);
+        await page.waitForFunction(() => { const video = document.querySelector('#page video'); return video && !video.paused && video.currentTime > .1; });
+    }
+    const corner = page => page.evaluate(() => {
+        const box = document.querySelector('#onlylive-mini'), video = box?.querySelector('video'), at = box?.getBoundingClientRect();
+        return box && { plays: !video.paused && !!video.src, right: innerWidth - at.right, bottom: innerHeight - at.bottom, width: at.width, ended: players[0].ended === true };
+    });
+    const settled = page => page.waitForFunction(() => document.querySelector('#onlylive-mini') && !document.querySelector('#onlylive-mini[data-moving]'));
+    const gone = page => page.waitForFunction(() => !document.querySelector('#onlylive-mini, .onlylive-ghost, .onlylive-cover'));
     const tests = {
+        async 'a stream that is left plays on in the corner until it is closed'() {
+            const page = await open('/directory');
+            await page.tap('#one');
+            assert(await page.evaluate(() => !!document.querySelector('.onlylive-ghost')));
+            await page.waitForFunction(() => document.querySelector('#page video')?.currentTime > .1);
+            await gone(page);
+            await send(page, { type: 'back', asked: true });
+            assert.deepEqual(await told(page, 'back'), [true]);
+            await settled(page);
+            await page.waitForTimeout(100);
+            assert.deepEqual(await corner(page), { plays: true, right: 12, bottom: 68, width: 200, ended: false });
+            assert.equal(await page.evaluate(() => location.pathname), '/directory');
+            await page.tap('#onlylive-mini-play');
+            await page.waitForFunction(() => document.querySelector('#onlylive-mini video').paused);
+            await page.tap('#onlylive-mini-play');
+            await page.waitForFunction(() => !document.querySelector('#onlylive-mini video').paused);
+            // Up opens its page again, and the player of that page takes over.
+            await touch(page, [[300, 680], [300, 660], [300, 600]]);
+            await page.waitForFunction(() => location.pathname === '/one' && document.querySelector('#page video')?.currentTime > .1);
+            await gone(page);
+            assert(await page.evaluate(() => players[0].ended && !players[1].ended));
+            // Down on the video leaves it.
+            await touch(page, [[200, 100], [200, 140], [200, 200], [200, 300], [200, 400]]);
+            await settled(page);
+            assert.equal(await page.evaluate(() => location.pathname), '/directory');
+            await page.waitForTimeout(100);
+            await touch(page, [[300, 680], [330, 680], [395, 680]]);
+            await gone(page);
+            await page.waitForFunction(() => players[1].ended);
+            assert.equal(await page.evaluate(() => document.querySelector('#page').style.cssText + document.querySelector('#root').getAnimations().length), '0');
+        },
+        async 'another stream ends the one in the corner'() {
+            const page = await open('/directory');
+            await stream(page);
+            await page.goBack();
+            await settled(page);
+            await stream(page, 'two');
+            await gone(page);
+            assert.deepEqual(await page.evaluate(() => players.map(({ ended }) => !!ended)), [true, false]);
+        },
+        async 'without the mini player a stream ends when it is left'() {
+            const page = await open('/directory');
+            await send(page, { type: 'choices', mini: false, moves: true });
+            await stream(page);
+            await send(page, { type: 'back', asked: true });
+            await page.waitForFunction(() => location.pathname === '/directory' && players[0].ended);
+            await gone(page);
+            await send(page, { type: 'choices', mini: false, moves: false });
+            await page.tap('#two');
+            assert.equal(await page.evaluate(() => document.querySelectorAll('.onlylive-ghost, .onlylive-cover').length), 0);
+        },
+        async 'audio only covers the video and takes the smallest picture'() {
+            const page = await open('/directory');
+            await stream(page);
+            const look = () => page.evaluate(() => ({ cover: !!document.querySelector('#onlylive-audio-cover'), seen: getComputedStyle(document.querySelector('video')).opacity, quality: players.at(-1).getQuality().name }));
+            assert.deepEqual(await look(), { cover: false, seen: '1', quality: '720p60' });
+            await send(page, { type: 'choices', audio: true });
+            assert.deepEqual(await look(), { cover: true, seen: '0', quality: '160p30' });
+            await page.waitForFunction(() => app.told.filter(message => 'video' in message).at(-1).video === null);
+            await page.goBack();
+            await settled(page);
+            assert(await page.evaluate(() => !!document.querySelector('#onlylive-mini > #onlylive-audio-cover')));
+            await stream(page, 'two');
+            await page.waitForFunction(() => players.at(-1).getQuality().name === '160p30');
+            await send(page, { type: 'choices', audio: false });
+            assert.equal((await look()).cover, false);
+            assert(await page.evaluate(() => players.at(-1).isAutoQualityMode() || players.at(-1).getQuality().height === 720));
+            // The row in the player's own sheet.
+            await page.evaluate(() => { const sheet = document.createElement('div'); sheet.setAttribute('role', 'dialog'); sheet.innerHTML = '<div><div><div role="radiogroup"><input type="radio" name="player-settings-submenu-quality-option"></div></div><div><div><button><div><i><svg></svg></i><div>Sleep Timer</div></div></button></div></div></div>'; document.body.append(sheet); });
+            await page.tap('#onlylive-player-audio button');
+            assert.deepEqual(await told(page, 'audio'), [true]);
+            assert.equal(await page.textContent('#onlylive-player-audio'), 'Audio onlyOn');
+            assert.equal((await look()).cover, true);
+        },
         async 'colors of the app reach the page and the next one'() {
             const page = await open('/somebody');
             assert.equal(await color(page, 'body'), 'rgb(24, 24, 27)');
@@ -157,7 +273,7 @@ const names = text => [...text.matchAll(/ttvnw\.net\/(\w+)\.m3u8/g)].map(([, nam
             await touch(small, [[80, 150], [80, 200]]);
             assert.deepEqual(await told(small, 'swipe'), []);
         },
-        async 'pull, logo, long press and the update dot'() {
+        async 'pull, logo and the update dot'() {
             const page = await open('/settings');
             await touch(page, [[200, 300], [200, 340], [200, 420]]);
             assert.deepEqual(await page.evaluate(() => app.asked), ['refresh-page']);
@@ -165,7 +281,7 @@ const names = text => [...text.matchAll(/ttvnw\.net\/(\w+)\.m3u8/g)].map(([, nam
             await page.tap('header a');
             assert.equal(await page.evaluate(() => app.asked.at(-1)), 'refresh-home');
             await page.click('header a', { button: 'right' });
-            assert.equal(await page.evaluate(() => app.asked.at(-1)), 'open-settings');
+            assert.equal(await page.evaluate(() => app.asked.at(-1)), 'refresh-home');
             const dot = () => page.evaluate(() => getComputedStyle(document.querySelector('#onlylive-settings-button'), '::after').content);
             assert.equal(await dot(), 'none');
             await send(page, { type: 'update', available: true });

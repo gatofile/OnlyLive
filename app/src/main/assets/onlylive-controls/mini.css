@@ -1,0 +1,103 @@
+/* Movement when a stream opens. Each one ends without a transform. */
+.onlylive-ghost {
+    position: fixed;
+    z-index: 1999;
+    overflow: hidden;
+    background: #000;
+    pointer-events: none;
+    transform-origin: 0 0;
+    will-change: transform, opacity;
+}
+.onlylive-ghost > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* The page that is on its way, below the picture that grows: it is there at once, and Twitch's page takes its place. */
+.onlylive-cover {
+    position: fixed;
+    z-index: 1998;
+    inset: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+    background: var(--color-background-base, #18181b);
+    pointer-events: none;
+}
+.onlylive-cover i { position: relative; display: block; width: 78%; height: 14px; margin: 16px 12px 0; border-radius: 7px; background: rgba(128, 128, 128, .2); animation: onlylive-breathe 1.1s ease-in-out infinite alternate; }
+.onlylive-cover i:nth-of-type(2) { width: 52%; }
+.onlylive-cover i:nth-of-type(3) { width: 66%; }
+.onlylive-cover i:nth-of-type(4) { width: 38%; }
+.onlylive-cover i:nth-of-type(5) { width: 71%; }
+.onlylive-cover i:nth-of-type(6) { width: 45%; }
+@keyframes onlylive-breathe { to { opacity: .45; } }
+
+/* A stream that plays on in the corner while another page is open: above the page, below menus. */
+#onlylive-mini {
+    position: fixed;
+    z-index: 1000;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #000;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, .6);
+    transform-origin: 0 0;
+    /* A finger on it moves it, and not the page below. */
+    touch-action: none;
+}
+#onlylive-mini[data-moving] { z-index: 2000; pointer-events: none; will-change: transform; }
+#onlylive-mini > :not(video, button, #onlylive-mini-line, #onlylive-audio-cover) { display: none !important; }
+html:not([data-onlylive-pip]) #onlylive-mini > video {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    transform: none !important;
+    object-fit: contain !important;
+}
+#onlylive-mini > button {
+    position: absolute;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: #fff;
+    background: none;
+}
+#onlylive-mini > button svg { width: 32px; height: 32px; padding: 5px; box-sizing: border-box; border-radius: 50%; background: rgba(0, 0, 0, .6); fill: currentColor; }
+#onlylive-mini > button:active svg { background: rgba(60, 60, 60, .8); }
+#onlylive-mini > #onlylive-mini-open { inset: 0; width: 100%; height: 100%; }
+#onlylive-mini-open svg { display: none; }
+#onlylive-mini > #onlylive-mini-close { top: 0; right: 0; }
+#onlylive-mini-close svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+#onlylive-mini > #onlylive-mini-play { left: 0; bottom: 2px; }
+#onlylive-mini-line { position: absolute; z-index: 31; left: 0; right: 0; bottom: 0; height: 3px; background: var(--ol-accent, #9147ff); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
+#onlylive-mini > :is(button, #onlylive-mini-line) { transition: opacity .15s linear; }
+#onlylive-mini[data-moving] > :is(button, #onlylive-mini-line) { opacity: 0; }
+
+/* Audio only. */
+html[data-onlylive-audio]:not([data-onlylive-pip]) video[data-onlylive-silent-picture] { opacity: 0 !important; }
+#onlylive-audio-cover {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #000;
+    pointer-events: none;
+}
+#onlylive-audio-cover i { position: absolute; inset: 0; background: center / cover no-repeat; opacity: .45; }
+#onlylive-audio-cover span {
+    position: absolute;
+    top: 12px;
+    padding: 4px 12px;
+    border-radius: 12px;
+    color: #fff;
+    background: rgba(0, 0, 0, .6);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+}
+#onlylive-mini #onlylive-audio-cover span { display: none; }
+#onlylive-player-audio b { margin-left: auto; color: var(--color-text-alt-2, #adadb8); font-weight: 400; }

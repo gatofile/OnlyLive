@@ -854,6 +854,8 @@ public final class MainActivity extends Activity {
         videoToggle(list.toggle(R.drawable.ic_settings_swipe, "Swipe for brightness and volume", "On the large video: brightness on the left, volume on the right", "onlylive-swipes", video.on(VideoChoices.SWIPES)), VideoChoices.SWIPES);
         Switch small = list.toggle(R.drawable.ic_settings_mini, "Picture-in-picture", "A stream goes on in a small window when you leave the app", "onlylive-pip", video.on(VideoChoices.PIP));
         videoToggle(small, VideoChoices.PIP);
+        videoToggle(list.toggle(R.drawable.ic_settings_corner, "Mini player", "When you leave a stream, it keeps playing small in the corner", "onlylive-mini", video.on(VideoChoices.MINI)), VideoChoices.MINI);
+        videoToggle(list.toggle(R.drawable.ic_settings_audio, "Audio only", "A cover instead of the video, to save data", "onlylive-audio", video.on(VideoChoices.AUDIO)), VideoChoices.AUDIO);
         list.group("Look");
         // These menus have the colors too, so they open again with the new ones.
         java.util.function.Consumer<Runnable> recolor = change -> leave.apply(() -> {
@@ -865,9 +867,10 @@ public final class MainActivity extends Activity {
         Switch black = list.toggle(R.drawable.ic_settings_black, "Black theme", "Full black, for OLED screens", "onlylive-black", Theme.black());
         black.setOnCheckedChangeListener((button, checked) -> recolor.accept(() -> Theme.saveBlack(this,checked)));
         list.entry(R.drawable.ic_settings_color, "Accent color", Theme.NAMES[Theme.choice()], "onlylive-accent", open.apply(this::colorSettings));
-        Switch animation = list.toggle(R.drawable.ic_settings_animation, "Animations", "Movement in menus", "onlylive-animations", app.animations());
+        Switch animation = list.toggle(R.drawable.ic_settings_animation, "Animations", "Movement in menus and when a stream opens or closes", "onlylive-animations", app.animations());
         animation.setOnCheckedChangeListener((button, checked) -> {
             app.saveAnimations(checked);
+            app.phoneUi.sendChoices();
             LiveDialog.animate(dialog[0].getWindow());
         });
         list.group("Tools");
@@ -1187,7 +1190,8 @@ public final class MainActivity extends Activity {
     @Override public void onBackPressed() {
         if (optionsSession != null) { leaveExtensionOptions(); return; }
         if (fullscreen) { app.session.exitFullScreen(); return; }
-        if (app.canGoBack) app.session.goBack(); else if (!pictureInPicture.enter()) moveTaskToBack(true);
+        if (app.canGoBack && TwitchLink.stream(app.currentPage.toString())) app.phoneUi.closeVideo();
+        else if (app.canGoBack) app.session.goBack(); else if (!pictureInPicture.enter()) moveTaskToBack(true);
     }
 
     @Override protected void onUserLeaveHint() {

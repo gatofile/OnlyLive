@@ -177,6 +177,29 @@ stream() {
     adb shell am start -W -n "$main"; sleep 5; picture 16-back
     adb logcat -d -s OnlyLive | grep -vF "Started extension" || true
 }
+# Leaving a stream and coming back to it. Also only looked at.
+sound() { echo "$1: $(adb shell dumpsys audio | grep -c 'state:started') sounds started"; }
+mini() {
+    start -a app.onlylive.HOME -n "$main"
+    page 8
+    adb shell "input tap 240 630; sleep 0.25; screencap -p /sdcard/opening.png"
+    adb pull /sdcard/opening.png device-results/17-opening.png >/dev/null
+    ready "Video of" 25; sleep 4; sound "Stream"
+    adb shell input keyevent 4; sleep 4; picture 18-mini-after-back; sound "Mini player"
+    sleep 6; picture 19-mini-later
+    # The middle of the small player.
+    adb shell input tap 780 1950; sleep 9; picture 20-opened-again; sound "Opened again"
+    adb shell input swipe 540 350 540 1300 500; sleep 4; picture 21-mini-after-pull; sound "Mini player"
+    adb shell input swipe 700 1950 1070 1950 200; sleep 2; picture 22-mini-closed; sound "Closed"
+    adb shell am force-stop app.onlylive
+    settings; tap "Audio only"; picture 23-audio-setting; tap "Done"
+    start -a app.onlylive.HOME -n "$main"
+    page 8
+    adb shell input tap 240 630; sleep 15; picture 24-audio-only; sound "Audio only"
+    adb shell "input tap 540 450; sleep 0.7; input tap 1015 220"; sleep 3; picture 25-player-options
+    adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 4; picture 26-audio-mini; sound "Audio only, mini player"
+    adb logcat -d -s OnlyLive | grep -vF "Started extension" || true
+}
 # The way to the settings through Twitch's own profile page.
 profile() {
     start -a app.onlylive.HOME -n "$main"; page
@@ -212,6 +235,9 @@ twitch_part() {
     adb shell am force-stop app.onlylive
     step="stream"
     stream
+    adb shell am force-stop app.onlylive
+    step="mini player and audio only"
+    mini
     adb shell am force-stop app.onlylive
 }
 

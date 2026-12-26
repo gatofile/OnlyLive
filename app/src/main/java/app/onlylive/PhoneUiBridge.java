@@ -38,6 +38,8 @@ final class PhoneUiBridge implements WebExtension.MessageDelegate, WebExtension.
             MainActivity phone = app.activity.get();
             if (phone != null) phone.root.over();
         }
+        if (state.has("audio")) app.video.turn(VideoChoices.AUDIO, state.optBoolean("audio"));
+        if (state.has("back")) app.ui.removeCallbacks(goBack);
         if (state.has("smallVideo")) smallVideo(state.optString("smallVideo"));
     }
 
@@ -76,8 +78,21 @@ final class PhoneUiBridge implements WebExtension.MessageDelegate, WebExtension.
     }
 
     void sendTheme() { send("theme", "black", Theme.black(), "accent", Theme.pageAccent(), "button", Theme.pageButton()); }
-    /** Where a finger may swipe, and the largest picture for the connection there is now. */
-    void sendChoices() { send("choices", "swipe", app.video.on(VideoChoices.SWIPES), "limit", app.video.limit(app.onMobileData())); }
+    /** How streams open, play and close, and the largest picture for the connection there is now. */
+    void sendChoices() {
+        VideoChoices video = app.video;
+        send("choices", "swipe", video.on(VideoChoices.SWIPES), "mini", video.on(VideoChoices.MINI), "audio", video.on(VideoChoices.AUDIO),
+            "moves", app.animations(), "limit", video.limit(app.onMobileData()));
+    }
+    /** Closes the stream like a swipe down does. The page answers first, and without an answer it goes one page back. */
+    private final Runnable goBack = this::goBack;
+    private void goBack() { app.session.goBack(); }
+    void closeVideo() {
+        app.ui.removeCallbacks(goBack);
+        if (port == null) { goBack.run(); return; }
+        send("back", "asked", true);
+        app.ui.postDelayed(goBack, 1_000);
+    }
     /** The page shows nothing but its video in the small window. */
     void sendPictureInPicture(boolean on) { send("pip", "enabled", on); }
     /** The next pause is meant. */

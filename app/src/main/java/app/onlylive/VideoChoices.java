@@ -5,7 +5,7 @@ import android.content.SharedPreferences;
 
 /** The choices about streams and videos in the settings. */
 final class VideoChoices {
-    static final String SWIPES = "video_swipes", PIP = "picture_in_picture";
+    static final String SWIPES = "video_swipes", PIP = "picture_in_picture", MINI = "mini_player", AUDIO = "audio_only";
     private static final String WIFI_HEIGHT = "quality_wifi", MOBILE_HEIGHT = "quality_mobile";
     /** The lines of a picture. 0 leaves it to Twitch. */
     static final int[] HEIGHTS = {0, 1080, 720, 480, 360, 160};
@@ -16,7 +16,7 @@ final class VideoChoices {
 
     private SharedPreferences prefs() { return context.getSharedPreferences("onlylive", Context.MODE_PRIVATE); }
 
-    boolean on(String choice) { return prefs().getBoolean(choice, true); }
+    boolean on(String choice) { return prefs().getBoolean(choice, !AUDIO.equals(choice)); }
     void turn(String choice, boolean on) { prefs().edit().putBoolean(choice, on).apply(); }
 
     /** The most lines a stream may have, or 0 for no limit. */
@@ -32,7 +32,8 @@ final class VideoChoices {
     /** For a problem report. */
     @Override public String toString() {
         return "Highest quality: Wi-Fi " + label(quality(false)) + ", mobile " + label(quality(true)) +
-            ", swipes: " + state(SWIPES) + ", picture-in-picture: " + state(PIP);
+            ", swipes: " + state(SWIPES) + ", picture-in-picture: " + state(PIP) +
+            ", mini player: " + state(MINI) + ", audio only: " + state(AUDIO);
     }
     private String state(String choice) { return on(choice) ? "on" : "off"; }
 }

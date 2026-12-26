@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "OnlyLive controls",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "permissions": ["nativeMessaging", "nativeMessagingFromContent", "geckoViewAddons"],
   "browser_specific_settings": {
     "gecko": {"id": "controls@onlylive.app"}
@@ -15,10 +15,16 @@
       "all_frames": true
     },
     {
+      "matches": ["https://m.twitch.tv/*"],
+      "js": ["player.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
       "matches": ["https://m.twitch.tv/*", "https://www.twitch.tv/*", "https://clips.twitch.tv/*"],
-      "css": ["page.css"],
+      "css": ["page.css", "mini.css"],
       "css_origin": "user",
-      "js": ["app-link.js", "video.js"],
+      "js": ["app-link.js", "video.js", "motion.js", "mini.js", "audio.js"],
       "run_at": "document_start"
     },
     {

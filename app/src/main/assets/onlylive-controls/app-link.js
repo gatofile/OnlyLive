@@ -28,7 +28,7 @@
         if (level < 1) fade();
     }, true);
 
-    const page = globalThis.onlylivePage = { choices: { swipe: false }, changes: new Set(), small: false, restUntil: 0, pip: null, connected: null, swiping: null };
+    const page = globalThis.onlylivePage = { choices: { swipe: false, mini: true, audio: false, moves: true }, mini: null, back: null, keepChoices: () => save(CHOICES, JSON.stringify(page.choices)), changes: new Set(), small: false, restUntil: 0, pip: null, connected: null, swiping: null };
     page.tell = message => {
         if (!port) return false;
         try { port.postMessage(message); return true; } catch (_) { return false; }
@@ -49,7 +49,7 @@
         if (before && !small) setTimeout(() => { if (!page.small) window.dispatchEvent(new Event('resize')); }, 300);
     }
 
-    const THEME = 'onlylive-theme', LIMIT = 'onlylive-quality-limit';
+    const THEME = 'onlylive-theme', LIMIT = 'onlylive-quality-limit', CHOICES = 'onlylive-choices';
     const saved = name => { try { return localStorage.getItem(name); } catch (_) { return null; } };
     function save(name, value) { try { localStorage.setItem(name, value); } catch (_) { /* The app says it again on the next page. */ } }
 
@@ -83,7 +83,17 @@
         waits = 0;
         const root = document.documentElement;
         if (message?.type === 'theme') { showTheme(message); save(THEME, JSON.stringify(theme)); return; }
-        else if (message?.type === 'choices') { page.choices.swipe = message.swipe === true; limitQuality(message.limit); }
+        else if (message?.type === 'choices') {
+            const { choices } = page;
+            choices.swipe = message.swipe === true;
+            choices.mini = message.mini !== false;
+            choices.audio = message.audio === true;
+            choices.moves = message.moves !== false;
+            page.keepChoices();
+            limitQuality(message.limit);
+        }
+        // Without an answer the app goes one page back by itself.
+        else if (message?.type === 'back') { if (page.back) { page.tell({ back: true }); page.back(); } return; }
         else if (message?.type === 'volume' && Number.isFinite(message.level)) { level = Math.min(1, Math.max(0, message.level)); fade(); return; }
         else if (message?.type === 'pip') { showSmall(message.enabled === true); return; }
         // The app is about to pause the video, and means it.
@@ -114,6 +124,7 @@
     window.addEventListener('pagehide', () => { const old = port; port = null; clearTimeout(retry); try { old?.disconnect(); } catch (_) { /* Already closed. */ } });
     window.addEventListener('pageshow', () => { waits = 0; connect(); });
     // Before the first picture; the app's answer comes later.
+    try { const { mini, audio, moves } = JSON.parse(saved(CHOICES)); Object.assign(page.choices, { mini: mini !== false, audio: audio === true, moves: moves !== false }); } catch (_) { /* The app sends them. */ }
     try { showTheme(JSON.parse(saved(THEME))); } catch (_) { /* The app sends it. */ }
     connect();
 })();

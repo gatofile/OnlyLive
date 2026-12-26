@@ -18,6 +18,14 @@ final class TwitchLink {
         } catch (Exception malformed) { return false; }
     }
 
+    /** Pages that may show a stream: Android's back gesture asks them first, and they know for sure. */
+    static boolean stream(String url) {
+        try {
+            URI uri = new URI(url);
+            return "m.twitch.tv".equals(uri.getHost()) && !uri.getPath().matches("/?|/(?:home|directory|search|settings|activity|login|signup)(?:/.*)?");
+        } catch (Exception malformed) { return false; }
+    }
+
     static String normalize(String value) {
         if (value == null || value.length() > 8192) return null;
         try {
