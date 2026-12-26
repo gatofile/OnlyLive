@@ -181,13 +181,13 @@ stream() {
 # Leaving a stream and coming back to it. Also only looked at.
 # Pictures one after the other, as fast as the emulator can.
 moving() {
-    adb shell "$2 & for n in 1 2 3 4 5 6 7; do screencap -p /sdcard/$1-\$n.png; done; wait"
-    for n in 1 2 3 4 5 6 7; do adb pull "/sdcard/$1-$n.png" "device-results/$1-$n.png" >/dev/null; done
+    adb shell "$2 & for n in \$(seq 1 16); do screencap -p /sdcard/$1-\$n.png; done; wait"
+    for n in $(seq 1 16); do adb pull "/sdcard/$1-$n.png" "device-results/$1-$n.png" >/dev/null; done
 }
 sound() { echo "$1: $(adb shell dumpsys audio | grep -c 'state:started') sounds started"; }
 mini() {
     start -a app.onlylive.HOME -n "$main"
-    page 8
+    page 15
     moving 17-opening "input tap 240 630"
     ready "Video of" 25; sleep 4; sound "Stream"
     moving 17-closing "input keyevent 4"; sleep 4; picture 18-mini-after-back; sound "Mini player"
@@ -195,15 +195,16 @@ mini() {
     # The middle of the small player.
     adb shell input tap 780 1950; sleep 9; picture 20-opened-again; sound "Opened again"
     adb shell input swipe 540 350 540 1300 500; sleep 4; picture 21-mini-after-pull; sound "Mini player"
-    adb shell input swipe 700 1950 1070 1950 200; sleep 2; picture 22-mini-closed; sound "Closed"
+    moving 22-swipe "input swipe 700 1950 1060 1950 200"; sleep 3; picture 22-mini-closed; sound "Closed"
     adb shell am force-stop app.onlylive
     settings; tap "More settings"; tap "Audio only"; picture 23-audio-setting
     adb shell am force-stop app.onlylive
     start -a app.onlylive.HOME -n "$main"
     page 8
     adb shell input tap 240 630; sleep 15; picture 24-audio-only; sound "Audio only"
-    adb shell "input tap 540 450; sleep 0.7; input tap 1015 220"; sleep 3; picture 25-player-options
-    adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 4; picture 26-audio-mini; sound "Audio only, mini player"
+    # The first tap shows the controls.
+    sleep 5; adb shell "input tap 1015 350; sleep 1; input tap 1015 350"; sleep 4; picture 25-player-options
+    adb shell input keyevent 4; sleep 3; picture 25-player-options-closed; adb shell input keyevent 4; sleep 4; picture 26-audio-mini; sound "Audio only, mini player"
     adb logcat -d -s OnlyLive | grep -vF "Started extension" || true
 }
 # The way to the settings through Twitch's own profile page.

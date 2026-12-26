@@ -186,6 +186,12 @@
         motion.run(mine.box, [{ transformOrigin: '50% 50%', transform: 'none', opacity: 1 }, { transformOrigin: '50% 50%', transform: 'scale(.6)', opacity: 0 }], 170, 'ease-in').then(() => { if (held === mine) release(); });
     }
 
+    // How fast a finger is when it lets go. Its own times count: a busy page hears of it late, and of few steps.
+    const noted = (path, time, at) => [...path, [time, at]].filter(([when], i, all) => time - when < 120 || i >= all.length - 2);
+    function speedOf(path, now) {
+        const [time, from] = path[0], [lastTime, last] = path.at(-1);
+        return lastTime > time && now - lastTime < 80 ? (last - from) / (lastTime - time) : 0;
+    }
     // A finger on the small player. Down, or out at its side, takes it away like the cross; up opens the stream.
     const SLACK = 10, FLICK = .3;
     function followFinger(mine) {
@@ -201,7 +207,7 @@
         listen('touchstart', event => {
             if (hand?.way) back();
             const [finger] = event.touches;
-            hand = event.touches.length === 1 && !mine.opens && !mine.closes ? { id: finger.identifier, x: finger.clientX, y: finger.clientY, way: null, far: 0, path: [[performance.now(), 0]] } : null;
+            hand = event.touches.length === 1 && !mine.opens && !mine.closes ? { id: finger.identifier, x: finger.clientX, y: finger.clientY, way: null, far: 0, path: [[event.timeStamp, 0]] } : null;
         }, true);
         listen('touchmove', event => {
             if (!hand || held !== mine || mine.opens || mine.closes) return;
@@ -217,15 +223,15 @@
             const far = hand.far = hand.way === 'side' ? right : hand.way === 'down' ? down : -down;
             const shown = far > 0 ? Math.max(0, far - SLACK) : far * .15;
             if (hand.way === 'side') place(shown, 0); else place(0, hand.way === 'down' ? shown : -shown);
-            hand.path.push([performance.now(), far]);
-            hand.path = hand.path.filter(([time]) => performance.now() - time < 120);
+            hand.path = noted(hand.path, event.timeStamp, far);
         }, false);
         listen('touchend', event => {
             if (!hand?.way) { hand = null; return; }
             // No tap on the button below the finger.
             event.preventDefault();
-            const { way, far, path } = hand, [time, from] = path[0] || [0, 0], [lastTime, last] = path.at(-1) || [0, 0];
-            const speed = lastTime > time && performance.now() - lastTime < 80 ? (last - from) / (lastTime - time) : 0;
+            const end = [...event.changedTouches].find(({ identifier }) => identifier === hand.id), { way } = hand;
+            const far = !end ? hand.far : way === 'side' ? end.clientX - hand.x : way === 'down' ? end.clientY - hand.y : hand.y - end.clientY;
+            const speed = speedOf(far === hand.far ? hand.path : noted(hand.path, event.timeStamp, far), event.timeStamp);
             const enough = way === 'side' ? box.offsetWidth * .4 : Math.min(70, box.offsetHeight * .5);
             if (held !== mine || mine.opens || mine.closes || !(far > enough && speed > -.2 || far > 20 && speed > FLICK)) { back(); return; }
             hand = null;
@@ -396,7 +402,7 @@
         if (!box || box.height > innerHeight * .7 || finger.clientY < box.top || finger.clientY > box.bottom || finger.clientX < box.left || finger.clientX > box.right) return;
         const parts = partsOf(video), at = parts.around.getBoundingClientRect();
         if (!parts.around.contains(target)) return;
-        drag = { ...parts, id: finger.identifier, x: finger.clientX, y: finger.clientY, on: false, part: 0, target, path: [[performance.now(), finger.clientY]],
+        drag = { ...parts, id: finger.identifier, x: finger.clientX, y: finger.clientY, on: false, part: 0, target, path: [[event.timeStamp, finger.clientY]],
             start: { ...plain(box), originX: box.left - at.left, originY: box.top - at.top } };
     }, { capture: true, passive: true });
     document.addEventListener('fullscreenchange', dropDrag);
@@ -415,8 +421,7 @@
         }
         event.preventDefault();
         event.stopImmediatePropagation();
-        drag.path.push([performance.now(), finger.clientY]);
-        drag.path = drag.path.filter(([time]) => performance.now() - time < 120);
+        drag.path = noted(drag.path, event.timeStamp, finger.clientY);
         show(down - 12);
     }, { capture: true, passive: false });
     for (const type of ['touchend', 'touchcancel']) window.addEventListener(type, event => {
@@ -424,8 +429,7 @@
         if (!drag.on) { drag = null; return; }
         event.preventDefault();
         event.stopImmediatePropagation();
-        const [time, y] = drag.path[0] || [0, 0], [lastTime, lastY] = drag.path.at(-1) || [0, 0];
-        const speed = lastTime > time && performance.now() - lastTime < 80 ? (lastY - y) / (lastTime - time) : 0;
+        const speed = speedOf(drag.path, event.timeStamp);
         drag.done = true;
         if (type === 'touchend' && watching() && (drag.part > .25 && speed > -.2 || speed > .5)) {
             waiting = setTimeout(dropDrag, 3000);
