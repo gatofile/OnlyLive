@@ -20,8 +20,11 @@
         const video = pageVideo();
         if (!video) return;
         const old = seen?.video === video ? seen : null;
-        seen = { video, address: old && same(old.path, location.pathname) ? old.address : here(), path: location.pathname, place: video.parentElement, box: !drag?.on && plain(boxOf(video)) || old?.box };
+        seen = { video, runs: !video.paused, address: old && same(old.path, location.pathname) ? old.address : here(), path: location.pathname, place: video.parentElement, box: !drag?.on && plain(boxOf(video)) || old?.box };
     }
+
+    // A video whose page is gone stops by itself, and nobody asked for that. That event does not come here any more.
+    for (const type of ['play', 'pause']) window.addEventListener(type, ({ target }) => { if (seen && target === seen.video) seen.runs = type === 'play'; }, true);
 
     // The corner.
     // Twitch's tabs at the bottom. The page of a stream has none, and the video goes to the place above them at once.
@@ -86,9 +89,13 @@
         play.querySelector('path').setAttribute('d', runs ? PAUSE : PLAY);
     }
     function addControls() {
-        const { video, box } = held, line = document.createElement('i');
+        const mine = held, { video, box } = mine, line = document.createElement('i');
         const open = button('open', '', () => expand()), end = button('close', 'M6 6l12 12M18 6 6 18', close);
-        const play = button('play', PAUSE, () => ask(video, video.paused || video.ended ? 'play' : 'pause'));
+        const play = button('play', PAUSE, () => {
+            const stopped = video.paused || video.ended;
+            mine.rests = !stopped;
+            ask(video, stopped ? 'play' : 'pause');
+        });
         line.id = 'onlylive-mini-line';
         held.controls = { open, play, end };
         box.append(open, play, end, line);
@@ -113,7 +120,7 @@
     /** The page of the video is gone, or about to be: the video leaves it before Twitch ends its player. */
     function leave(thrown = false) {
         if (held || !seen || page.small) return;
-        const { video, address, path, place, box: last } = seen;
+        const { video, runs, address, path, place, box: last } = seen;
         seen = null;
         const from = video.isConnected && plain(boxOf(video)) || last || plain(motion.placeOfPlayer());
         const plays = video.hasAttribute(KNOWN) && !video.ended && !video.error && (video.readyState > 1 || video.currentTime > 0);
@@ -128,16 +135,19 @@
         put(box, held.at = stays ? corner(ratio) : from);
         if (animated && held.early) coverOld(held, pulled);
         document.body.append(box);
-        const ran = !video.paused;
+        const ran = !video.paused || runs && !video.isConnected;
         box.append(video);
         dropDrag();
         page.mini = stays ? held : null;
         // A video that changes its place may stop.
         if (ran && stays) {
-            const mine = held, goOn = () => { if (held === mine && !mine.closes && !mine.opens && video.paused && !video.ended) ask(video, 'play'); };
+            const mine = held, goOn = () => { if (held === mine && !mine.closes && !mine.opens && !mine.rests && !(Date.now() < page.restUntil) && video.paused && !video.ended) ask(video, 'play'); };
             Promise.resolve().then(goOn);
             // A busy page stops it a moment later. Its own button cannot be reached before the way is over.
             if (animated) setTimeout(goOn, 350);
+            // Twitch may stop its player as late as that, for a page that is gone.
+            let tries = 0;
+            video.addEventListener('pause', () => { if (performance.now() - mine.since < 5000 && tries++ < 5) setTimeout(goOn, 150); }, { signal: mine.over.signal });
         }
         if (stays) {
             addControls();

@@ -252,6 +252,7 @@ mini() {
     # The first tap shows the controls.
     sleep 5; adb shell "input tap 1015 350; sleep 1; input tap 1015 350"; sleep 4; picture 25-player-options
     adb shell input keyevent 4; sleep 3; picture 26-audio-mini; sound "Audio only, mini player"
+    sleep 4; playing || { picture 26-audio-mini-silent; echo "The small player stopped after a menu was open"; return 1; }
     adb logcat -d -s OnlyLive | grep -vF "Started extension" || true
 }
 # The way to the settings through Twitch's own profile page.

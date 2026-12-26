@@ -168,6 +168,32 @@ const names = text => [...text.matchAll(/ttvnw\.net\/(\w+)\.m3u8/g)].map(([, nam
             await page.waitForFunction(() => players[1].ended);
             assert.equal(await page.evaluate(() => document.querySelector('#page').style.cssText + document.querySelector('#root').getAnimations().length), '0');
         },
+        async 'a stream plays on when it is left with a menu open, and stays paused when it was'() {
+            // Twitch stops its player when the page goes, and a busy phone may hear of it later.
+            for (const [paused, late] of [[false, 0], [false, 900], [true, 0]]) {
+                const page = await open('/directory');
+                await stream(page);
+                await gone(page);
+                await page.evaluate(([paused, late]) => {
+                    const video = document.querySelector('#page video'), stop = () => video.pause();
+                    addEventListener('popstate', () => { if (late) setTimeout(stop, late); else stop(); }, true);
+                    if (paused) document.querySelector('#page video').pause();
+                    const menu = document.createElement('div');
+                    menu.setAttribute('role', 'dialog');
+                    document.querySelector('#page').append(menu);
+                }, [paused, late]);
+                await page.waitForTimeout(100);
+                await send(page, { type: 'back', asked: true });
+                await settled(page);
+                await page.waitForTimeout(1200);
+                assert.equal((await corner(page)).plays, !paused, `paused: ${paused}, late: ${late}`);
+                if (paused) continue;
+                // Its own button still stops it.
+                await page.tap('#onlylive-mini-play');
+                await page.waitForTimeout(500);
+                assert.equal((await corner(page)).plays, false);
+            }
+        },
         async 'the small player goes straight to its place, and the cover of the old page goes away'() {
             const page = await open('/directory');
             await stream(page);
