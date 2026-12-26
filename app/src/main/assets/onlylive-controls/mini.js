@@ -163,19 +163,25 @@
         for (let i = 0; i < 60 && held === mine && mine.early && watching(); i++) await wait(50);
         if (held === mine) { if (mine.early && watching()) giveBack(); else release(); }
     }
+    let uncover = null;
     /** The page that is left goes out behind a plain cover while the video is on its way. Making the page itself transparent
         would have the phone draw all of it again for every step. */
     function coverOld(mine, from) {
+        uncover?.();
         const cover = document.createElement('div'), end = performance.now() + 3000;
         cover.className = 'onlylive-veil';
         cover.setAttribute('aria-hidden', 'true');
         document.body.append(cover);
         cover.animate([{ opacity: from }, { opacity: 1 }], { duration: 160, easing: 'linear', fill: 'both' });
-        (async () => {
-            while (performance.now() < end && watching() && held === mine) await wait(30);
-            // The next page is there, and drawn.
-            await Promise.race([motion.frame().then(motion.frame), wait(200)]);
-            motion.run(cover, [{ opacity: 1 }, { opacity: 0 }], 200, 'linear').then(() => cover.remove());
+        // It goes with the first picture of the next page: the phone's graphics do that, however busy the page is.
+        uncover = () => {
+            uncover = null;
+            motion.run(cover, [{ opacity: 1 }, { opacity: 0 }], 180, 'linear').then(() => cover.remove());
+        };
+        const lift = uncover;
+        (function check() {
+            if (uncover !== lift) return;
+            if (performance.now() < end && watching() && held === mine) setTimeout(check, 30); else lift();
         })();
     }
     /** The movement is handed to the phone's graphics before Twitch gets to work on the next page, which takes all of the page's time. */
@@ -356,6 +362,7 @@
     function moved() {
         const changed = path !== location.pathname;
         path = location.pathname;
+        if (!watching()) uncover?.();
         // It left with its page, and another stream has no use for it.
         if (seen && !seen.video.isConnected && !watching()) leave();
         else if (seen && !seen.video.isConnected && !same(seen.path, path)) seen = null;
