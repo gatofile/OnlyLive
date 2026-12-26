@@ -148,10 +148,13 @@ profile() {
     adb shell input tap 890 2240; sleep 8; picture 08a-profile
     if find_text "Open App" >/dev/null; then echo "::warning::Twitch still shows Open App"; fi
     tap "Open settings"; picture 08b-profile-menu
-    tap "OnlyLive settings"; see "Done"; picture 08c-from-profile
+    find_text "OnlyLive settings" || { echo "Not readable, but on the screen there is:"; grep -oE '(text|content-desc)="[^"]+"' ui.xml | sort -u; } || true
+    # The first row below the switch of the menu.
+    adb shell input tap 300 1780; sleep 3; picture 08c-from-profile
+    see "Done"
 }
 step="settings from the profile page"
-profile || echo "::warning::The settings did not open from Twitch's profile page"
+profile
 adb shell am force-stop app.onlylive
 step="search"
 adb shell am start -W -a android.intent.action.VIEW -d "https://m.twitch.tv/search?term=chess" -p app.onlylive; sleep 15; picture 08d-search
