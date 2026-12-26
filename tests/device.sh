@@ -124,20 +124,15 @@ stream() {
     adb logcat -d -s OnlyLive:I | grep -F "Video of" || echo "No video"
     # Twitch asks a visitor for an account over the video.
     for _ in 1 2 3; do find_text "Continue watching" >/dev/null && tap "Continue watching"; sleep 1; done
-    adb shell input tap 540 450; sleep 1; picture 10-player
-    local at
-    if at=$(find_text "fullscreen") || at=$(find_text "full screen"); then
-        adb shell input tap 540 450; sleep 4; adb shell input tap 540 450; sleep .5
-        adb shell input tap $at; sleep 6; picture 11-fullscreen
-        local wide tall
-        read -r wide tall < <(adb shell dumpsys window displays | grep -oE "cur=[0-9]+x[0-9]+" | head -1 | tr -c '0-9\n' ' ')
-        echo "Screen $wide x $tall"
-        adb shell input swipe $((wide * 8 / 10)) $((tall * 7 / 10)) $((wide * 8 / 10)) $((tall * 4 / 10)) 3000 & sleep 2; picture 12-volume; wait $! || true
-        adb shell input swipe $((wide * 2 / 10)) $((tall * 7 / 10)) $((wide * 2 / 10)) $((tall * 4 / 10)) 3000 & sleep 2; picture 13-brightness; wait $! || true
-    else
-        echo "No fullscreen button"
-        python3 -c "import xml.etree.ElementTree as E;[print(n.get('class'),n.get('text'),n.get('content-desc'),n.get('bounds')) for n in E.parse('ui.xml').iter('node') if n.get('text') or n.get('content-desc')]"
-    fi
+    # The page never rests, so its buttons cannot be read. Fullscreen is in the lower right corner of the video.
+    adb shell "input tap 540 450; sleep 0.7; screencap -p /sdcard/player.png; sleep 5; input tap 540 450; sleep 0.7; input tap 1035 860"
+    adb pull /sdcard/player.png device-results/10-player.png >/dev/null
+    sleep 6; picture 11-fullscreen
+    local wide=1080 tall=2400
+    if adb shell dumpsys window displays | grep -qE "cur=2400x1080"; then wide=2400 tall=1080; fi
+    echo "Screen $wide x $tall"
+    adb shell input swipe $((wide * 8 / 10)) $((tall * 7 / 10)) $((wide * 8 / 10)) $((tall * 4 / 10)) 3000 & sleep 2; picture 12-volume; wait $! || true
+    adb shell input swipe $((wide * 2 / 10)) $((tall * 7 / 10)) $((wide * 2 / 10)) $((tall * 4 / 10)) 3000 & sleep 2; picture 13-brightness; wait $! || true
     adb shell input keyevent 3; sleep 6; picture 14-small-window
     adb shell dumpsys activity activities | grep -m2 -iE "mode=pinned|mInPictureInPictureMode=true" || echo "Not in picture-in-picture"
     sleep 10; picture 15-small-window-later
