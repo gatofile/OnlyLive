@@ -20,6 +20,17 @@ for _ in $(seq 1 15); do
     bash tests/launcher-message.sh prompt-ui.xml
     sleep 2
 done
+# Android restarts the screen when the text weight changes. The popup has to come back with the new screen.
+adb shell settings put secure font_weight_adjustment 300
+sleep 4
+adb shell settings put secure font_weight_adjustment 0
+sleep 4
+echo "Screens started: $(adb logcat -d -b events | grep -cE 'wm_on_create_called.*app.onlylive' || true)"
+for _ in $(seq 1 5); do
+    dump_ui
+    if grep -qi 'text="Open Twitch links in OnlyLive"' prompt-ui.xml; then break; fi
+    sleep 2
+done
 python3 - <<'PY' > prompt-button.txt
 import re
 import xml.etree.ElementTree as ET

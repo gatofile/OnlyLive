@@ -1068,10 +1068,12 @@ public final class MainActivity extends Activity {
             .create();
         firstLinkPrompt.setOnDismissListener(d -> {
             firstLinkPrompt = null;
+            // Closed by Android restarting the screen, not by the user: it comes back with the new screen.
+            if (isDestroyed()) return;
+            prefs.edit().putBoolean("linkSetupPromptShown", true).apply();
             if (activityResumed && !isFinishing() && !isDestroyed()) updates.resume();
         });
         firstLinkPrompt.show();
-        prefs.edit().putBoolean("linkSetupPromptShown", true).apply();
         return true;
     }
 

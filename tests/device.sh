@@ -26,7 +26,8 @@ finish() {
         picture at-failure
         echo "::error::Device test failed: ${step:-start}"
         adb shell df -h /data || true
-        grep -aE "AndroidRuntime|OnlyLive|Kill .app.onlylive|ANR in|GeckoConsole.*rror" device-results/logcat.txt | tail -120 || true
+        echo "Screens started:"; adb logcat -d -b events | grep -aE "wm_(on_create|on_destroy|relaunch).*onlylive" | tail -20 || true
+        grep -aE "AndroidRuntime|OnlyLive|app.onlylive/|onfig changes|Kill .app.onlylive|ANR in|GeckoConsole.*rror" device-results/logcat.txt | tail -120 || true
         echo "Last lines:"; tail -n 25 device-results/logcat.txt || true
     fi
 }
