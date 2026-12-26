@@ -97,12 +97,13 @@
     // Where a finger may swipe: a video that is fullscreen, or fills most of a wide screen. The app looks at the sides.
     const MENUS = 'a, input, textarea, select, [role="dialog"], [role="menu"], [role="slider"], [aria-modal="true"], [class*="seekbar"]';
     const LARGE = .7;
-    const largeVideo = () => [...document.querySelectorAll('video')].map(video => video.getBoundingClientRect())
-        .find(box => box.width >= innerWidth * LARGE && box.height >= innerHeight * LARGE || document.fullscreenElement && box.width >= innerWidth * LARGE);
-    function onVideo({ target, touches: [finger] }, box) {
-        if (!(target instanceof Element) || target.closest(MENUS)) return false;
-        for (let part = target; part && part !== document.body && part !== document.documentElement; part = part.parentElement)
-            if (part.scrollHeight > part.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(part).overflowY)) return false;
+    const largeVideo = () => [...document.querySelectorAll('video')].map(video => ({ video, box: video.getBoundingClientRect() }))
+        .find(({ box }) => box.width >= innerWidth * LARGE && box.height >= innerHeight * LARGE || document.fullscreenElement && box.width >= innerWidth * LARGE);
+    function onVideo({ target, touches: [finger] }, { video, box }) {
+        if (!(target instanceof Element)) return false;
+        // Menus and lists above the video keep their touches. What the video itself lies in, such as Twitch's scrolling page, is not above it.
+        for (let part = target; part && !part.contains(video); part = part.parentElement)
+            if (part.matches(MENUS) || part.scrollHeight > part.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(part).overflowY)) return false;
         return finger.clientX >= box.left && finger.clientX <= box.right && finger.clientY >= box.top && finger.clientY <= box.bottom;
     }
     let swiped = false, side = null;
@@ -110,9 +111,9 @@
     window.addEventListener('touchstart', event => {
         side = null;
         if (!page.choices.swipe || !event.isTrusted) return;
-        const box = largeVideo();
-        if (!box) return;
-        const [finger] = event.touches, swipe = event.touches.length === 1 && onVideo(event, box), at = finger.clientX / innerWidth;
+        const large = largeVideo();
+        if (!large) return;
+        const [finger] = event.touches, swipe = event.touches.length === 1 && onVideo(event, large), at = finger.clientX / innerWidth;
         if (swipe && (at >= .1 && at < .35 || at > .65 && at <= .9)) side = { x: finger.clientX, y: finger.clientY };
         swiped = true;
         page.tell({ swipe });

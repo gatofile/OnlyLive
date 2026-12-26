@@ -14,6 +14,9 @@ const PAGES = {
     '/': VIDEO('width:320px;height:180px', 'muted'),
     '/somebody': VIDEO('width:400px;height:225px', 'muted'),
     '/large': VIDEO('position:fixed;inset:0;width:100vw;height:100vh', 'muted').replace('transform:translateY(0);', ''),
+    // As on Twitch: the player lies in a scrolling page, below a transparent layer that takes the touches.
+    '/nested': `<div role="dialog" style="position:fixed;inset:0;overflow-y:auto">${VIDEO('position:absolute;inset:0;width:100vw;height:100vh', 'muted').replace('transform:translateY(0);', '')}
+<div style="position:absolute;inset:0;z-index:2"></div><div id="chat" style="position:absolute;z-index:3;left:0;top:500px;width:200px;height:100px;overflow-y:auto"><p style="height:900px">Chat</p></div><div style="height:3000px"></div></div>`,
     '/settings': '<main>Account</main>'
 };
 const variant = (name, size, url) => `#EXT-X-MEDIA:TYPE=VIDEO,GROUP-ID="${name}",NAME="${name}",AUTOSELECT=YES,DEFAULT=YES
@@ -137,6 +140,11 @@ const names = text => [...text.matchAll(/ttvnw\.net\/(\w+)\.m3u8/g)].map(([, nam
             assert(!(await page.evaluate(() => app.asked)).includes('refresh-page'));
             await page.evaluate(() => { document.querySelector('video').style.height = '200px'; dispatchEvent(new Event('resize')); });
             await page.waitForFunction(() => app.told.some(message => message.swipesOver));
+            const nested = await open('/nested');
+            await send(nested, { type: 'choices', swipe: true, limit: 0 });
+            await touch(nested, [[80, 300], [80, 260], [80, 200]]);
+            await touch(nested, [[80, 550], [80, 530]]);
+            assert.deepEqual(await told(nested, 'swipe'), [true, false]);
             const small = await open('/somebody');
             await send(small, { type: 'choices', swipe: true, limit: 0 });
             await touch(small, [[80, 150], [80, 200]]);
