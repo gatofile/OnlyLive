@@ -4,12 +4,11 @@
     const page = globalThis.onlylivePage, motion = page?.motion;
     if (!motion) return;
     const AUDIO = 'data-onlylive-audio', SILENT = 'data-onlylive-silent-picture', KNOWN = 'data-onlylive-player';
-    const ask = (video, what) => video.dispatchEvent(new CustomEvent('onlylive-ask', { detail: what }));
-    let cover = null, on = false;
+    let cover = null;
     function make() {
         const made = document.createElement('div'), words = document.createElement('span');
         made.id = 'onlylive-audio-cover';
-        words.textContent = 'Audio only';
+        words.textContent = page.say('Audio only');
         made.append(document.createElement('i'), words);
         return made;
     }
@@ -30,14 +29,14 @@
         }
     }
     function choose() {
-        const now = page.choices.audio === true;
+        // In the language that may have changed.
+        if (cover) cover.lastChild.textContent = page.say('Audio only');
         sync();
-        if (on !== now) for (const video of document.querySelectorAll(`video[${KNOWN}]`)) ask(video, now ? 'spare' : 'spare-no-more');
-        on = now;
+        row();
     }
     // The same choice in the sheet behind the player's gear, below the qualities. Its look is that of the rows around it.
     const SHAPE = 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5.5A1.5 1.5 0 0 1 4 18.5ZM20 14h-3v6h1.5a1.5 1.5 0 0 0 1.5-1.5Z', ROW = 'onlylive-player-audio';
-    const value = () => page.choices.audio ? 'On' : 'Off';
+    const value = () => page.say(page.choices.audio ? 'On' : 'Off');
     function row() {
         const old = document.getElementById(ROW);
         if (old) { const words = old.querySelector('b'); if (words && words.textContent !== value()) words.textContent = value(); return; }
@@ -53,7 +52,7 @@
         button.removeAttribute('aria-live');
         svg.setAttribute('viewBox', '0 0 24 24');
         svg.innerHTML = `<path d="${SHAPE}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
-        label.textContent = 'Audio only';
+        label.textContent = page.say('Audio only');
         while (label.nextSibling) label.nextSibling.remove();
         const words = document.createElement('b');
         words.textContent = value();
@@ -65,7 +64,6 @@
             page.keepChoices();
             page.tell({ audio: page.choices.audio });
             for (const change of page.changes) change();
-            row();
         });
         section.after(made);
     }

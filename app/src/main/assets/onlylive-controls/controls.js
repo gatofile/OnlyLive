@@ -4,7 +4,9 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.id = 'onlylive-settings-button';
-    button.textContent = 'OnlyLive settings';
+    const say = english => page?.say(english) || english;
+    button.textContent = say('OnlyLive settings');
+    page?.changes.add(() => { button.textContent = say('OnlyLive settings'); });
 
     function send(action) {
         browser.runtime.sendNativeMessage('onlylive_controls', action)
@@ -40,8 +42,8 @@
         entry.append(...row.firstElementChild.childNodes);
         row.replaceChildren(entry);
         const words = document.createTreeWalker(entry, NodeFilter.SHOW_TEXT).nextNode();
-        if (words) words.data = 'OnlyLive settings';
-        else entry.append('OnlyLive settings');
+        if (words) words.data = say('OnlyLive settings');
+        else entry.append(say('OnlyLive settings'));
         words?.parentElement.classList.add('onlylive-menu-label');
         entry.querySelector('svg')?.replaceChildren(...GEAR.map(line => {
             const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -81,12 +83,36 @@
     let pull = null;
     let lastRefresh = -Infinity;
 
+    // The circle that comes down with the finger, and turns until the page is there again.
+    let circle = null, turned = null;
+    function showPull(distance, turning = false) {
+        clearTimeout(turned);
+        const far = turning ? 1 : Math.min(1, Math.max(0, distance) / 72);
+        if (!far) { circle?.remove(); return; }
+        if (!circle) {
+            circle = document.createElement('div');
+            circle.id = 'onlylive-pull';
+            circle.setAttribute('aria-hidden', 'true');
+            circle.append(document.createElement('i'));
+        }
+        circle.style.setProperty('--pull', far);
+        circle.toggleAttribute('data-ready', far === 1);
+        circle.toggleAttribute('data-turning', turning);
+        if (!circle.isConnected) document.body.append(circle);
+        if (turning) turned = setTimeout(showPull, 6000, 0);
+    }
+    document.addEventListener('onlylive-refreshed', () => { if (circle?.hasAttribute('data-turning')) { clearTimeout(turned); turned = setTimeout(showPull, 300, 0); } });
+
     function refresh(action) {
         const now = performance.now();
         if (document.fullscreenElement || now - lastRefresh < 1200) return;
         lastRefresh = now;
         window.scrollTo(0, 0);
-        send(action);
+        showPull(0, true);
+        if (!page?.mini) { send(action); return; }
+        // Loading a page would end the stream in the corner.
+        if (action === 'refresh-home' && location.pathname !== '/') document.dispatchEvent(new CustomEvent('onlylive-go', { detail: '/' }));
+        document.dispatchEvent(new Event('onlylive-refresh'));
     }
 
     window.addEventListener('click', event => {
@@ -117,14 +143,22 @@
         const touch = event.touches[0];
         if (!touch || event.touches.length !== 1 || touch.identifier !== pull.id) {
             pull = null;
+            showPull(0);
             return;
         }
         const dy = touch.clientY - pull.y;
         const dx = Math.abs(touch.clientX - pull.x);
         if (dy < -12 || (dx > 16 && dx > dy)) {
             pull = null;
+            showPull(0);
         } else if (dy > 12 && dy > dx && event.cancelable) {
             event.preventDefault();
+            pull.begun = true;
+        }
+        if (pull?.begun) {
+            // The page does not move below the circle.
+            if (event.cancelable) event.preventDefault();
+            showPull(dy - 12);
         }
     }, { capture: true, passive: false });
 
@@ -132,6 +166,7 @@
         if (!pull) return;
         const start = pull;
         pull = null;
+        if (start.begun) showPull(0);
         const touch = Array.from(event.changedTouches).find(point => point.identifier === start.id);
         if (!event.isTrusted || !touch || event.touches.length || !atTop(event.target)) return;
         const dy = touch.clientY - start.y;
@@ -139,5 +174,5 @@
         if (dy >= 72 && dx < dy * 0.65) refresh('refresh-page');
     }, { capture: true, passive: true });
 
-    window.addEventListener('touchcancel', () => { pull = null; }, true);
+    window.addEventListener('touchcancel', () => { if (pull?.begun) showPull(0); pull = null; }, true);
 })();

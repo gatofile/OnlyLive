@@ -60,6 +60,21 @@ public final class LiveApp extends Application {
         // The browser engine runs in processes of its own, which start this class too.
         if (mainProcess()) { EventLog.start(this); logNetwork(); }
         Theme.load(this);
+        Texts.load(this);
+    }
+
+    @Override public void onConfigurationChanged(android.content.res.Configuration changed) {
+        super.onConfigurationChanged(changed);
+        // Until Twitch has said its language, the phone's own is used.
+        if (runtime != null && Texts.load(this)) languageChanged();
+    }
+
+    /** Everything that is on screen now; the rest asks for its text when it shows. */
+    void languageChanged() {
+        phoneUi.sendTexts();
+        PlaybackService.languageChanged();
+        MainActivity phone = activity.get();
+        if (phone != null) phone.languageChanged();
     }
 
     private boolean mainProcess() {
@@ -205,7 +220,7 @@ public final class LiveApp extends Application {
             if (!extensionsRetried) { extensionsRetried = true; installExtensions(); return; }
             // A page that already opened must not be covered again.
             if (navigationStarted) return;
-            error = "Startup is taking longer than expected.";
+            error = Texts.t("Startup is taking longer than expected.");
             MainActivity a = activity.get(); if (a != null) a.showStartupState();
         }, 18_000L);
         runtime.getWebExtensionController().list().accept(installed -> ui.post(() -> useInstalled(installed, attempt)),
@@ -337,7 +352,7 @@ public final class LiveApp extends Application {
         }), exception -> ui.post(() -> {
             if (attempt != extensionAttempt) return;
             EventLog.e("OnlyLive", "Extension installation failed: " + folder, exception);
-            error = String.format("Could not start %s.", folder);
+            error = Texts.t("Could not start %s.", folder);
             completeInstall();
         }));
     }

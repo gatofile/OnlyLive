@@ -6,7 +6,7 @@ const assert = require('assert');
 
 const ASSETS = join(__dirname, '../app/src/main/assets');
 const read = name => readFileSync(join(ASSETS, name), 'utf8');
-const PAGE = body => `<!doctype html><html class="tw-root--theme-dark"><head><meta name="viewport" content="width=device-width, initial-scale=1">
+const PAGE = body => `<!doctype html><html lang="pt-BR" class="tw-root--theme-dark"><head><meta name="viewport" content="width=device-width, initial-scale=1">
 <style>html{--color-background-base:#18181b;--color-background-button-primary-default:#9147ff}body{margin:0;background:var(--color-background-base)}#follow{background:var(--color-background-button-primary-default)}</style></head>
 <body><div id="root"><header><a href="/" aria-label="Go to the Twitch home page">Twitch</a></header>${body}<button id="follow">Follow</button><p id="text">Chat</p><div style="height:3000px"></div></div></body></html>`;
 const VIDEO = (style, more = '') => `<div id="around" style="transform:translateY(0);overflow:hidden"><video loop src="/clip.webm" style="${style}" ${more}></video></div>`;
@@ -45,6 +45,20 @@ function draw() {
     page.append(box);
     video.play();
 }
+addEventListener('popstate', draw);
+draw();
+</script>`,
+    // Pages in one place that change without loading, with a list that is there a moment later, as on Twitch.
+    '/following': `<div id="page-main-content-wrapper"></div><a id="next" href="/search" style="position:fixed;bottom:0;left:0">Search</a><script>
+const place = document.querySelector('#page-main-content-wrapper');
+function draw() {
+    const made = document.createElement('div');
+    made.id = 'list';
+    place.replaceChildren(made);
+    if (location.pathname === '/following') setTimeout(() => { for (let i = 0; i < 60; i++) made.insertAdjacentHTML('beforeend', '<article style="height:150px"><a href="/search"><img style="width:200px;height:112px" src="/picture-' + i + '.jpg"></a></article>'); }, 200);
+}
+history.replaceState({ key: 'first' }, '');
+document.addEventListener('click', event => { const link = event.target.closest('a[href="/search"]'); if (!link) return; event.preventDefault(); history.pushState({ key: 'second' }, '', '/search'); draw(); });
 addEventListener('popstate', draw);
 draw();
 </script>`,
@@ -88,7 +102,7 @@ const names = text => [...text.matchAll(/ttvnw\.net\/(\w+)\.m3u8/g)].map(([, nam
         } };
     });
     await context.addInitScript(read('twitch-filter/script.js'));
-    await context.addInitScript(['player', 'app-link', 'video', 'motion', 'mini', 'audio'].map(name => read(`onlylive-controls/${name}.js`)).join('\n'));
+    await context.addInitScript(['player', 'app-link', 'video', 'motion', 'mini', 'audio', 'quality', 'lists'].map(name => read(`onlylive-controls/${name}.js`)).join('\n'));
 
     const errors = [];
     async function open(path) {
@@ -195,6 +209,68 @@ const names = text => [...text.matchAll(/ttvnw\.net\/(\w+)\.m3u8/g)].map(([, nam
             assert.equal(await page.textContent('#onlylive-player-audio'), 'Audio onlyOn');
             assert.equal((await look()).cover, true);
         },
+        async 'a stream starts in the chosen quality, once, and takes less while nobody looks'() {
+            const page = await open('/directory'), quality = name => page.waitForFunction(name => players.at(-1)?.getQuality().name === name && !players.at(-1).isAutoQualityMode(), name);
+            await send(page, { type: 'choices', start: 480 });
+            await stream(page);
+            await quality('160p30');
+            // The stream that plays keeps what it has.
+            await send(page, { type: 'choices', start: 1080 });
+            await page.waitForTimeout(700);
+            await quality('160p30');
+            await page.goBack();
+            await settled(page);
+            await stream(page, 'two');
+            await quality('720p60');
+            await send(page, { type: 'away', enabled: true });
+            await quality('160p30');
+            await send(page, { type: 'away', enabled: false });
+            await quality('720p60');
+        },
+        async 'the small player can be on the left'() {
+            const page = await open('/directory');
+            await send(page, { type: 'choices', miniLeft: true });
+            await stream(page);
+            await page.goBack();
+            await settled(page);
+            await page.waitForTimeout(100);
+            assert.equal((await corner(page)).right, 400 - 200 - 12);
+            await touch(page, [[100, 680], [70, 680], [5, 680]]);
+            await gone(page);
+        },
+        async 'a list is where it was after going back, and pages slide in'() {
+            const page = await open('/following'), top = i => page.evaluate(i => document.querySelector(`img[src="/picture-${i}.jpg"]`)?.getBoundingClientRect().top, i);
+            const slides = () => page.evaluate(() => document.querySelector('#list').getAnimations().map(({ effect }) => effect.getKeyframes()[0].transform));
+            await page.waitForFunction(() => document.querySelectorAll('article').length === 60);
+            await page.evaluate(() => scrollTo(0, 4000));
+            const before = await top(28);
+            await page.touchscreen.tap(100, before + 50);
+            assert.equal(await page.evaluate(() => location.pathname), '/search');
+            assert.deepEqual(await slides(), ['translateX(28px)']);
+            await page.evaluate(() => scrollTo(0, 0));
+            await page.goBack();
+            assert.deepEqual(await slides(), ['translateX(-28px)']);
+            await page.waitForFunction(() => scrollY > 3000);
+            await page.waitForTimeout(600);
+            assert(Math.abs(await top(28) - before) < 3);
+            await send(page, { type: 'choices', moves: false });
+            await page.tap('#next');
+            assert.deepEqual(await slides(), []);
+        },
+        async 'the words are in the language of the app'() {
+            const page = await open('/directory');
+            await send(page, { type: 'texts', texts: { 'OnlyLive settings': 'Ajustes de OnlyLive', 'Close stream': 'Cerrar directo' } });
+            const other = await open('/settings');
+            assert.equal(await other.textContent('#onlylive-settings-button'), 'Ajustes de OnlyLive');
+            await page.bringToFront();
+            await stream(page);
+            await page.goBack();
+            await settled(page);
+            assert.equal(await page.evaluate(() => document.querySelectorAll('#onlylive-mini [aria-label="Cerrar directo"]').length), 1);
+            await send(other, { type: 'texts', texts: {} });
+            assert.equal(await other.textContent('#onlylive-settings-button'), 'OnlyLive settings');
+            assert.deepEqual(await told(other, 'language'), ['pt-BR']);
+        },
         async 'colors of the app reach the page and the next one'() {
             const page = await open('/somebody');
             assert.equal(await color(page, 'body'), 'rgb(24, 24, 27)');
@@ -275,8 +351,16 @@ const names = text => [...text.matchAll(/ttvnw\.net\/(\w+)\.m3u8/g)].map(([, nam
         },
         async 'pull, logo and the update dot'() {
             const page = await open('/settings');
+            const circle = () => page.evaluate(() => { const made = document.querySelector('#onlylive-pull'); return made && [made.hasAttribute('data-ready'), made.hasAttribute('data-turning')]; });
+            // Not far enough: the circle goes away again.
+            await touch(page, [[200, 300], [200, 330], [200, 350]], false);
+            assert.deepEqual(await circle(), [false, false]);
+            await touch(page, [[200, 300], [200, 330], [200, 350], [200, 305]]);
+            assert.equal(await circle(), null);
+            assert.deepEqual(await page.evaluate(() => app.asked), []);
             await touch(page, [[200, 300], [200, 340], [200, 420]]);
             assert.deepEqual(await page.evaluate(() => app.asked), ['refresh-page']);
+            assert.deepEqual(await circle(), [true, true]);
             await page.waitForTimeout(1300);
             await page.tap('header a');
             assert.equal(await page.evaluate(() => app.asked.at(-1)), 'refresh-home');

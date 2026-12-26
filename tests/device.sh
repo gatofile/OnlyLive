@@ -125,6 +125,12 @@ app_part() {
     adb shell am start -W -a app.onlylive.SLEEP -n "$main"; see "Sleep timer"; picture 05-sleep-timer
     adb shell am force-stop app.onlylive
 
+    step="language"
+    settings; tap "More settings"; tap "Language"; picture 05a-languages; tap "Português (Portugal)"
+    see "Mais definições"; picture 05b-portuguese
+    tap "Same as Twitch" || tap "Idioma"; tap "العربية"; sleep 1; picture 05c-arabic
+    adb shell am force-stop app.onlylive
+
     step="link settings"
     if adb shell pm path tv.twitch.android.app | grep -q "^package:"; then
         adb shell pm set-app-links-allowed --user 0 --package tv.twitch.android.app false
@@ -155,6 +161,10 @@ app_part() {
 stream() {
     start -a app.onlylive.HOME -n "$main"
     page 8; picture 08-home
+    # The circle under the finger, and until the page is there again.
+    adb shell "input swipe 540 700 540 1500 1500 & sleep 1.3; screencap -p /sdcard/pull.png; wait; sleep 0.3; screencap -p /sdcard/turning.png"
+    adb pull /sdcard/pull.png device-results/08e-pull.png >/dev/null; adb pull /sdcard/turning.png device-results/08f-turning.png >/dev/null
+    page 8; picture 08g-refreshed
     adb shell input tap 240 630
     ready "Video of" 25; sleep 4; picture 09-stream
     adb logcat -d -s OnlyLive:I | grep -F "Video of" || echo "No video"
@@ -196,7 +206,20 @@ mini() {
     adb shell input tap 780 1950; sleep 9; picture 20-opened-again; sound "Opened again"
     adb shell input swipe 540 350 540 1300 500; sleep 4; picture 21-mini-after-pull; sound "Mini player"
     moving 22-swipe "input swipe 700 1950 1060 1950 200"; sleep 3; picture 22-mini-closed; sound "Closed"
+    step="less data in the background"
+    adb shell input tap 240 630; sleep 12; adb shell input keyevent 4; sleep 4
+    adb logcat -c; adb shell input keyevent 3; sleep 5; sound "In the background"
+    wait_for_log "In the background, streams take less data"; sleep 3; sound "With less data"
+    adb shell am start -W -n "$main"; sleep 4; picture 22a-back-in-app
     adb shell am force-stop app.onlylive
+    step="mini player on the left"
+    settings; tap "More settings"; tap "Mini player on the left"; picture 22b-left-setting
+    adb shell am force-stop app.onlylive
+    start -a app.onlylive.HOME -n "$main"
+    page 8
+    adb shell input tap 240 630; sleep 15; adb shell input keyevent 4; sleep 4; picture 22c-mini-left
+    adb shell am force-stop app.onlylive
+    step="audio only"
     settings; tap "More settings"; tap "Audio only"; picture 23-audio-setting
     adb shell am force-stop app.onlylive
     start -a app.onlylive.HOME -n "$main"

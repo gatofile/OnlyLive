@@ -1,5 +1,12 @@
 [
  {
+  "tag_name": "v1.1.20261226.004b",
+  "draft": false,
+  "prerelease": true,
+  "published_at": "2026-12-26T20:44:09Z",
+  "body": "• Mini player: go back or pull a stream down, and it plays on small in the corner, right or left\n• Audio only: a cover instead of the video, to save data\n• Default video quality: streams start in the quality you choose, for Wi-Fi and for mobile data\n• Less data with the app in the background or the screen off\n• Streams open and close with an animation, pages slide in, and buttons react when you press them\n• Lists stay where you were when you come back\n• A circle shows when you pull down to refresh\n• OnlyLive in 32 languages: the one Twitch uses, or your choice in More settings\n• Holding the Twitch logo no longer opens the settings: they are on the profile page, behind the gear"
+ },
+ {
   "tag_name": "v1.1.20261226.003b",
   "draft": false,
   "prerelease": true,

@@ -11,14 +11,17 @@ browser profile, playback controls, ad filters, and GitHub update prompts.
   some breaks may still show ads or briefly buffer.
 - Open **Profile → the gear in the upper right corner → OnlyLive settings** to manage extensions, reload
   Twitch, or check for updates. The launcher shortcut is also available.
-- Pull down past the top of a page and release to refresh it. Tap the Twitch
+- Pull down past the top of a page and release to refresh it; a circle shows when to let go. Tap the Twitch
   logo to open or refresh Home.
 - A stream or video goes on in picture-in-picture when you leave the app, or with the screen off.
 - Mini player: go back or pull the video down, and the stream plays on small in the corner. Tap it or
-  swipe it up to open it again, swipe it to the side to close it.
+  swipe it up to open it again, swipe it to the side to close it. It can be in the left corner too.
 - Audio only: a cover in place of the video, with the smallest picture Twitch offers behind it, to save data.
 - Swipe up or down on a fullscreen video: brightness on the left, volume on the right.
-- Sleep timer, black theme, accent colors, and a highest video quality for Wi-Fi and for mobile data.
+- Sleep timer, black theme, accent colors, and the quality streams start in and the highest one,
+  for Wi-Fi and for mobile data. In the background or with the screen off a stream takes less data.
+- In 32 languages: the one Twitch uses, or another one from the settings.
+- Lists stay where you were when you come back from a stream.
 - Checks for updates on launch, unless you turn that off, and downloads verified APKs directly in OnlyLive.
   Automatic downloads on unmetered connections and beta versions are optional.
   Android confirms installation; your login and browser profile are preserved.

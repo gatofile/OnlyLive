@@ -1,6 +1,6 @@
 # On a claude/ branch it builds, signs and tests. Only main publishes: the APK that a branch tested when the code is
 # exactly the same, or else one that it builds and tests itself. A version that is out already is left alone.
-name: Build and publish OnlyLive 1.1.20261226.003b
+name: Build and publish OnlyLive 1.1.20261226.004b
 
 on:
   push:
@@ -17,13 +17,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: onlylive-1.1.20261226.003b-release-${{ github.ref_name }}
+  group: onlylive-1.1.20261226.004b-release-${{ github.ref_name }}
   cancel-in-progress: false
 
 env:
-  TAG: v1.1.20261226.003b
-  VERSION: 1.1.20261226.003b
-  APK: OnlyLive-1.1.20261226.003b.apk
+  TAG: v1.1.20261226.004b
+  VERSION: 1.1.20261226.004b
+  APK: OnlyLive-1.1.20261226.004b.apk
   EXPECTED_CERT: 91bb81df078ce6d1b473247ebd7e67f1013fba2439b9af3c005f546f4c0cb8b7
   ANDROID_HOME: /usr/local/lib/android/sdk
 
@@ -47,6 +47,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Check the translations
+        run: node tests/languages.cjs
       - name: Check what OnlyLive adds to Twitch's pages
         run: |
           mkdir "$RUNNER_TEMP/browser" && cd "$RUNNER_TEMP/browser"

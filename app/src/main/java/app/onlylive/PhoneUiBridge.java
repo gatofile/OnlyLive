@@ -4,7 +4,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.mozilla.geckoview.WebExtension;
 
-/** Tells Twitch's page about the choices made in the app: colors, videos, volume and the update dot. */
+/** Tells Twitch's page about the choices made in the app: words, colors, videos, volume and the update dot. */
 final class PhoneUiBridge implements WebExtension.MessageDelegate, WebExtension.PortDelegate {
     private final LiveApp app;
     private WebExtension.Port port;
@@ -19,16 +19,19 @@ final class PhoneUiBridge implements WebExtension.MessageDelegate, WebExtension.
         }
         port = incoming;
         incoming.setDelegate(this);
+        sendTexts();
         sendTheme();
         sendChoices();
         sendUpdate();
         MainActivity phone = app.activity.get();
         if (phone != null && phone.isInPictureInPictureMode()) sendPictureInPicture(true);
         if (app.sleepTimer.volume() < 1) sendVolume();
+        if (away) sendAway();
     }
 
     @Override public void onPortMessage(Object message, WebExtension.Port from) {
         if (from != port || !(message instanceof JSONObject state)) return;
+        if (state.has("language") && Texts.twitchUses(app, state.optString("language"))) app.languageChanged();
         if (state.has("video")) showsVideo(state.optJSONObject("video"));
         if (state.has("swipe")) {
             MainActivity phone = app.activity.get();
@@ -81,8 +84,27 @@ final class PhoneUiBridge implements WebExtension.MessageDelegate, WebExtension.
     /** How streams open, play and close, and the largest picture for the connection there is now. */
     void sendChoices() {
         VideoChoices video = app.video;
-        send("choices", "swipe", video.on(VideoChoices.SWIPES), "mini", video.on(VideoChoices.MINI), "audio", video.on(VideoChoices.AUDIO),
-            "moves", app.animations(), "limit", video.limit(app.onMobileData()));
+        send("choices", "swipe", video.on(VideoChoices.SWIPES), "mini", video.on(VideoChoices.MINI), "miniLeft", video.on(VideoChoices.MINI_LEFT), "audio", video.on(VideoChoices.AUDIO),
+            "moves", app.animations(), "limit", video.limit(app.onMobileData()), "start", video.start(app.onMobileData()));
+    }
+    /** The words that OnlyLive adds to Twitch's page, in the language of the app. */
+    void sendTexts() { send("texts", "texts", Texts.page()); }
+
+    /** Nobody sees a stream in the background. After half a minute there it takes less data, until the app is back. */
+    private static final long AWAY_MS = 30_000;
+    private boolean away;
+    private final Runnable goAway = () -> {
+        away = true;
+        EventLog.i("OnlyLive", "In the background, streams take less data");
+        sendAway();
+    };
+    private void sendAway() { send("away", "enabled", away); }
+    void seen(boolean seen) {
+        app.ui.removeCallbacks(goAway);
+        if (!seen) { if (!away) app.ui.postDelayed(goAway, AWAY_MS); return; }
+        if (!away) return;
+        away = false;
+        sendAway();
     }
     /** Closes the stream like a swipe down does. The page answers first, and without an answer it goes one page back. */
     private final Runnable goBack = this::goBack;

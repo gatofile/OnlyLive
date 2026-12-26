@@ -72,7 +72,7 @@ public final class MainActivity extends Activity {
         wordmark.setContentDescription("OnlyLive");
         startup.addView(wordmark, new LinearLayout.LayoutParams(dp(240), dp(64)));
         startupProgress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        startupProgress.setContentDescription("Twitch page loading progress");
+        startupProgress.setContentDescription(Texts.t("Twitch page loading progress"));
         startupProgress.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0xff303840));
         startupProgress.setIndeterminate(true);
         colorProgress();
@@ -264,7 +264,7 @@ public final class MainActivity extends Activity {
         if (!isWebLink(url) || isFinishing() || isDestroyed()) return;
         Uri uri = Uri.parse(url);
         try { startActivity(new Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)); }
-        catch (ActivityNotFoundException e) { Toast.makeText(this, "No browser available for this link", Toast.LENGTH_SHORT).show(); }
+        catch (ActivityNotFoundException e) { Toast.makeText(this, Texts.t("No browser available for this link"), Toast.LENGTH_SHORT).show(); }
     }
 
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
@@ -328,9 +328,9 @@ public final class MainActivity extends Activity {
         boolean finishing = documentLoaded || startupPageProgress >= 100;
         startupProgress.setIndeterminate(app.error == null && !startupSlow && (startupPageProgress < 0 || finishing));
         if (!startupProgress.isIndeterminate()) startupProgress.setProgress(Math.max(0, startupPageProgress));
-        String status = app.error != null ? app.error : startupSlow ? "Twitch is taking longer to load." :
-            !app.navigationStarted ? "Starting OnlyLive…" : finishing ? "Almost ready…" : "Loading Twitch…";
-        if (retry) status += "\n" + "Tap to retry";
+        String status = app.error != null ? app.error : startupSlow ? Texts.t("Twitch is taking longer to load.") :
+            !app.navigationStarted ? Texts.t("Starting OnlyLive…") : finishing ? Texts.t("Almost ready…") : Texts.t("Loading Twitch…");
+        if (retry) status += "\n" + Texts.t("Tap to retry");
         // Said aloud by a screen reader, so only when it is new.
         if (!android.text.TextUtils.equals(startupStatus.getText(), status)) startupStatus.setText(status);
     }
@@ -557,7 +557,7 @@ public final class MainActivity extends Activity {
             if (fullscreen) app.session.exitFullScreen();
             app.openIncomingLink(target);
         } else if (Intent.ACTION_VIEW.equals(action) || Intent.ACTION_SEND.equals(action)) {
-            Toast.makeText(this, "No supported Twitch link found", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Texts.t("No supported Twitch link found"), Toast.LENGTH_SHORT).show();
         }
         intent.setAction(Intent.ACTION_MAIN);
         intent.setData(null);
@@ -584,7 +584,7 @@ public final class MainActivity extends Activity {
         UpdateInfo update = updates.waiting();
         if (update != null) {
             list.group(null);
-            list.entry(R.drawable.ic_settings_download, "Update available", String.format("Version %s", update.versionName),
+            list.entry(R.drawable.ic_settings_download, "Update available", Texts.t("Version %s", update.versionName),
                 "onlylive-update", leave.apply(() -> updates.offer(update,true)));
         }
         list.group(null);
@@ -595,8 +595,8 @@ public final class MainActivity extends Activity {
         list.entry(R.drawable.ic_settings_news, "What's new", "What every version added", "onlylive-whats-new", open.apply(this::whatsNew));
         list.entry(R.drawable.ic_settings_more, "More settings", "Updates, playback, look and tools", "onlylive-more", leave.apply(() -> settings(this::showSettings,0)));
         list.entry(R.drawable.ic_settings_report, "Report a problem", "Tell us what went wrong", "onlylive-report", leave.apply(() -> reportProblem(this::showSettings)));
-        Button support = settingsButton("\u2665  Support OnlyLive on Ko-fi","onlylive-kofi",true);
-        support.setContentDescription("Support OnlyLive on Ko-fi");
+        Button support = settingsButton("\u2665  " + Texts.t("Support OnlyLive on Ko-fi"),"onlylive-kofi",true);
+        support.setContentDescription(Texts.t("Support OnlyLive on Ko-fi"));
         support.setOnClickListener(v -> { menu[0].dismiss(); openExternal(KOFI); });
         list.add(support);
         Button github = settingsButton("OnlyLive GitHub","onlylive-github",false);
@@ -605,7 +605,7 @@ public final class MainActivity extends Activity {
         projects.setOnClickListener(v -> { menu[0].dismiss(); openExternal(PROJECTS); });
         list.add(sideBySide(github,projects));
         settingsDialog = menu[0] = new LiveDialog.Builder(this).setTitle("OnlyLive settings")
-            .setSubtitle(String.format("Version %s", installedVersion())).setView(list.view()).setPositiveButton("Done",null).create();
+            .setSubtitle(Texts.t("Version %s", installedVersion())).setView(list.view()).setPositiveButton("Done",null).create();
         settingsDialog.show();
     }
 
@@ -615,8 +615,8 @@ public final class MainActivity extends Activity {
     }
 
     private String sleepSummary() {
-        return app.sleepTimer.endOfVideo() ? "Stops at the end of this video" :
-            app.sleepTimer.active() ? String.format("Stops in %s", SleepTimerMenu.duration(minutesLeft())) : "Stop playing after a while";
+        return app.sleepTimer.endOfVideo() ? Texts.t("Stops at the end of this video") :
+            app.sleepTimer.active() ? Texts.t("Stops in %s", Texts.duration(minutesLeft())) : Texts.t("Stop playing after a while");
     }
 
     private int minutesLeft() { return (int)Math.max(1, (app.sleepTimer.left() + 59_999) / 60_000); }
@@ -640,7 +640,7 @@ public final class MainActivity extends Activity {
         for (int which : new int[]{AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE}) {
             Button button = menu.getButton(which);
             String text = button == null ? "" : button.getText().toString();
-            if (text.equals("Close") || text.equals("Done")) button.setText("Back");
+            if (text.equals(Texts.t("Close")) || text.equals(Texts.t("Done"))) button.setText(Texts.t("Back"));
         }
         menu.setOnDismissListener(closed -> { if (!isFinishing() && !isDestroyed()) back.run(); });
     }
@@ -655,7 +655,7 @@ public final class MainActivity extends Activity {
 
     private Button settingsButton(String text, String tag, boolean primary) {
         Button button = new Button(this);
-        button.setText(text);
+        button.setText(Texts.t(text));
         button.setAllCaps(false);
         button.setTag(tag);
         button.setMinHeight(dp(48));
@@ -696,7 +696,7 @@ public final class MainActivity extends Activity {
         content.setPadding(dp(20),dp(4),dp(20),dp(8));
         EditText description = new EditText(this);
         description.setTag("onlylive-report-text");
-        description.setHint("What went wrong, and what were you doing?");
+        description.setHint(Texts.t("What went wrong, and what were you doing?"));
         description.setHintTextColor(0xffaeb9c4);
         description.setTextColor(Color.WHITE);
         description.setTextSize(16);
@@ -720,14 +720,14 @@ public final class MainActivity extends Activity {
             .setPositiveButton("Open GitHub",leaves(() -> openExternal(ProblemReport.issueUrl(description.getText().toString(),version,details))))
             .setNeutralButton("Share",leaves(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain")
                 .putExtra(Intent.EXTRA_SUBJECT,"Problem in OnlyLive " + version)
-                .putExtra(Intent.EXTRA_TEXT,ProblemReport.text(description.getText().toString(),details)),"Share report"))))
+                .putExtra(Intent.EXTRA_TEXT,ProblemReport.text(description.getText().toString(),details)),Texts.t("Share report")))))
             .setNegativeButton("Cancel",null).show();
         return problemDialog;
     }
 
     private TextView settingsText(String text) {
         TextView view = new TextView(this);
-        view.setText(text);
+        view.setText(Texts.t(text));
         view.setTextColor(Theme.BODY);
         view.setTextSize(15);
         view.setLineSpacing(dp(3),1f);
@@ -802,7 +802,7 @@ public final class MainActivity extends Activity {
         String installed = installedVersion();
         for (ReleaseNotes release : ReleaseNotes.only(releases,betas)) {
             TextView name = settingsText(release.version() +
-                (release.version().equals(installed) ? " · " + "Installed" : ""));
+                (release.version().equals(installed) ? " · " + Texts.t("Installed") : ""));
             name.setTextColor(Color.WHITE);
             name.setTextSize(17);
             name.setTypeface(null,android.graphics.Typeface.BOLD);
@@ -810,7 +810,7 @@ public final class MainActivity extends Activity {
             content.addView(name,new LinearLayout.LayoutParams(-1,-2));
             if (!release.date().isEmpty()) {
                 TextView date = settingsText(java.time.LocalDate.parse(release.date())
-                    .format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)));
+                    .format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(Texts.locale())));
                 date.setTextColor(0xffaeb9c4);
                 date.setTextSize(13);
                 content.addView(date,new LinearLayout.LayoutParams(-1,-2));
@@ -849,14 +849,32 @@ public final class MainActivity extends Activity {
             .setNegativeButton("Close", null).show()));
         list.group("Video");
         VideoChoices video = app.video;
+        View[] starts = new View[2];
+        Runnable showStarts = () -> { for (View row : starts) { row.setEnabled(video.on(VideoChoices.QUALITY)); row.setAlpha(row.isEnabled() ? 1 : .4f); } };
+        videoToggle(list.toggle(R.drawable.ic_settings_quality, "Default video quality", "Streams start in the quality you choose", "onlylive-start", video.on(VideoChoices.QUALITY)), VideoChoices.QUALITY, showStarts);
+        starts[0] = list.entry(R.drawable.ic_settings_wifi, "Quality on Wi-Fi", VideoChoices.startLabel(video.startQuality(false)), "onlylive-start-wifi", open.apply(() -> startSettings(false)));
+        starts[1] = list.entry(R.drawable.ic_settings_mobile, "Quality on mobile data", VideoChoices.startLabel(video.startQuality(true)), "onlylive-start-mobile", open.apply(() -> startSettings(true)));
+        showStarts.run();
         list.entry(R.drawable.ic_settings_wifi, "Highest quality on Wi-Fi", VideoChoices.label(video.quality(false)), "onlylive-quality-wifi", open.apply(() -> qualitySettings(false)));
         list.entry(R.drawable.ic_settings_mobile, "Highest quality on mobile data", VideoChoices.label(video.quality(true)), "onlylive-quality-mobile", open.apply(() -> qualitySettings(true)));
-        videoToggle(list.toggle(R.drawable.ic_settings_swipe, "Swipe for brightness and volume", "On the large video: brightness on the left, volume on the right", "onlylive-swipes", video.on(VideoChoices.SWIPES)), VideoChoices.SWIPES);
+        videoToggle(list.toggle(R.drawable.ic_settings_swipe, "Swipe for brightness and volume", "On the video: brightness on the left, volume on the right", "onlylive-swipes", video.on(VideoChoices.SWIPES)), VideoChoices.SWIPES, null);
         Switch small = list.toggle(R.drawable.ic_settings_mini, "Picture-in-picture", "A stream goes on in a small window when you leave the app", "onlylive-pip", video.on(VideoChoices.PIP));
-        videoToggle(small, VideoChoices.PIP);
-        videoToggle(list.toggle(R.drawable.ic_settings_corner, "Mini player", "When you leave a stream, it keeps playing small in the corner", "onlylive-mini", video.on(VideoChoices.MINI)), VideoChoices.MINI);
-        videoToggle(list.toggle(R.drawable.ic_settings_audio, "Audio only", "A cover instead of the video, to save data", "onlylive-audio", video.on(VideoChoices.AUDIO)), VideoChoices.AUDIO);
+        videoToggle(small, VideoChoices.PIP, null);
+        View[] side = new View[1];
+        Runnable showSide = () -> {
+            // The whole line, which turns the switch too.
+            View line = (View)side[0].getParent();
+            for (View part : new View[]{side[0], line}) part.setEnabled(video.on(VideoChoices.MINI));
+            line.setAlpha(line.isEnabled() ? 1 : .4f);
+        };
+        videoToggle(list.toggle(R.drawable.ic_settings_corner, "Mini player", "When you leave a stream, it keeps playing small in the corner", "onlylive-mini", video.on(VideoChoices.MINI)), VideoChoices.MINI, showSide);
+        side[0] = list.toggle(R.drawable.ic_settings_mini_left, "Mini player on the left", "In the left corner instead of the right one", "onlylive-mini-left", video.on(VideoChoices.MINI_LEFT));
+        videoToggle((Switch)side[0], VideoChoices.MINI_LEFT, null);
+        showSide.run();
+        videoToggle(list.toggle(R.drawable.ic_settings_audio, "Audio only", "A cover instead of the video, to save data", "onlylive-audio", video.on(VideoChoices.AUDIO)), VideoChoices.AUDIO, null);
         list.group("Look");
+        int language = Texts.CODES.indexOf(Texts.chosen(this));
+        list.entry(R.drawable.ic_settings_language, "Language", language < 0 ? "Same as Twitch" : Texts.NAMES.get(language), "onlylive-language", open.apply(this::languageSettings));
         // These menus have the colors too, so they open again with the new ones.
         java.util.function.Consumer<Runnable> recolor = change -> leave.apply(() -> {
             int place = rows[0].getScrollY();
@@ -867,7 +885,7 @@ public final class MainActivity extends Activity {
         Switch black = list.toggle(R.drawable.ic_settings_black, "Black theme", "Full black, for OLED screens", "onlylive-black", Theme.black());
         black.setOnCheckedChangeListener((button, checked) -> recolor.accept(() -> Theme.saveBlack(this,checked)));
         list.entry(R.drawable.ic_settings_color, "Accent color", Theme.NAMES[Theme.choice()], "onlylive-accent", open.apply(this::colorSettings));
-        Switch animation = list.toggle(R.drawable.ic_settings_animation, "Animations", "Movement in menus and when a stream opens or closes", "onlylive-animations", app.animations());
+        Switch animation = list.toggle(R.drawable.ic_settings_animation, "Animations", "Movement in menus, between pages and when a stream opens", "onlylive-animations", app.animations());
         animation.setOnCheckedChangeListener((button, checked) -> {
             app.saveAnimations(checked);
             app.phoneUi.sendChoices();
@@ -881,7 +899,9 @@ public final class MainActivity extends Activity {
             .setNegativeButton("Cancel",null).show()));
         list.entry(R.drawable.ic_settings_restore, "Restore defaults", "Put every setting back", "onlylive-restore", open.apply(this::confirmRestore));
         list.entry(R.drawable.ic_settings_info, "About OnlyLive", "Version and licenses", "onlylive-about", open.apply(() -> new LiveDialog.Builder(this).setTitle("OnlyLive " + installedVersion())
-            .setMessage("An independent browser for the Twitch mobile site. Not affiliated with Twitch or Amazon.\n\nuBlock Origin blocks page ads and trackers. NoAds for Twitch tries to filter the ads in live streams. Twitch can change how ads play.\n\nGeckoView \u2014 Mozilla Public License 2.0\nuBlock Origin \u2014 GPLv3\nNoAds for Twitch \u2014 MIT")
+            .setMessage(Texts.t("An independent mobile Twitch browser. Not affiliated with Twitch or Amazon.") + "\n\n" +
+                Texts.t("uBlock Origin blocks page ads and trackers. NoAds for Twitch tries to filter the ads in live streams. Twitch can change how ads play.") +
+                "\n\nGeckoView \u2014 Mozilla Public License 2.0\nuBlock Origin \u2014 GPLv3\nNoAds for Twitch \u2014 MIT")
             .setPositiveButton("Close", null).show()));
         AlertDialog menu = moreSettingsDialog = dialog[0] = new LiveDialog.Builder(this).setTitle("More settings")
             .setSubtitle("OnlyLive " + installedVersion()).setView(rows[0] = list.view()).setPositiveButton("Done",null).create();
@@ -899,15 +919,16 @@ public final class MainActivity extends Activity {
     }
 
     private AlertDialog confirmRestore() {
-        String message = "All settings of OnlyLive go back to how they were when it was installed. You stay signed in to Twitch, and the extensions keep their own settings.";
-        if (updates.betaUpdatesEnabled()) message += "\n\n" + "Beta updates will stay on. To go back to the normal version, uninstall OnlyLive and install a stable release.";
+        String message = Texts.t("All settings of OnlyLive go back to how they were when it was installed. You stay signed in to Twitch, and the extensions keep their own settings.");
+        if (updates.betaUpdatesEnabled()) message += "\n\n" + Texts.t("Beta updates will stay on. To go back to the normal version, uninstall OnlyLive and install a stable release.");
         return new LiveDialog.Builder(this).setTitle("Restore all defaults?").setMessage(message)
             .setPositiveButton("Restore", leaves(this::restoreDefaults))
             .setNegativeButton("Cancel",null).show();
     }
 
     // Not choices of the person, except beta updates: an installed beta has no normal version to go back to.
-    private static final java.util.Set<String> KEPT = java.util.Set.of("betaUpdates", "updateOfferWithBeta", "updateOfferStable", "linkSetupPromptShown");
+    private static final java.util.Set<String> KEPT = java.util.Set.of("betaUpdates", "updateOfferWithBeta", "updateOfferStable",
+        "twitch_language", "linkSetupPromptShown");
 
     void restoreDefaults() {
         SharedPreferences prefs = getSharedPreferences("onlylive", MODE_PRIVATE);
@@ -918,15 +939,16 @@ public final class MainActivity extends Activity {
         if (!checked) updates.setAutomaticUpdates(true);
         app.sleepTimer.cancel();
         Theme.load(this);
+        if (Texts.load(this)) app.languageChanged();
         themeChanged();
         app.phoneUi.sendChoices();
-        Toast.makeText(this, "All settings are back to their defaults", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, Texts.t("All settings are back to their defaults"), Toast.LENGTH_LONG).show();
     }
 
     /** Each color beside its name. */
     AlertDialog colorSettings() {
         String[] names = new String[Theme.NAMES.length];
-        for (int i = 0; i < names.length; i++) names[i] = Theme.NAMES[i];
+        for (int i = 0; i < names.length; i++) names[i] = Texts.t(Theme.NAMES[i]);
         android.widget.ArrayAdapter<String> colors = new android.widget.ArrayAdapter<>(this, android.R.layout.simple_list_item_single_choice, names) {
             @Override public View getView(int position, View old, android.view.ViewGroup parent) {
                 TextView row = (TextView)super.getView(position, old, parent);
@@ -948,11 +970,43 @@ public final class MainActivity extends Activity {
         return dialog;
     }
 
-    private void videoToggle(Switch toggle, String choice) {
+    private void videoToggle(Switch toggle, String choice, Runnable changed) {
         toggle.setOnCheckedChangeListener((button, checked) -> {
             app.video.turn(choice, checked);
             app.phoneUi.sendChoices();
+            if (changed != null) changed.run();
         });
+    }
+
+    AlertDialog startSettings(boolean mobile) {
+        String[] names = new String[VideoChoices.STARTS.length];
+        for (int i = 0; i < names.length; i++) names[i] = VideoChoices.startLabel(i);
+        AlertDialog dialog = new LiveDialog.Builder(this).setTitle(mobile ? "Quality on mobile data" : "Quality on Wi-Fi")
+            .setSingleChoiceItems(names, app.video.startQuality(mobile), (choice,which) -> {
+                app.video.saveStart(mobile, which);
+                app.phoneUi.sendChoices();
+                choice.dismiss();
+                Toast.makeText(this, Texts.t("Used from the next stream or video"), Toast.LENGTH_SHORT).show();
+            }).setNegativeButton("Cancel",null).create();
+        dialog.show();
+        return dialog;
+    }
+
+    AlertDialog languageSettings() {
+        java.util.ArrayList<String> names = new java.util.ArrayList<>(Texts.NAMES);
+        names.add(0, Texts.t("Same as Twitch"));
+        AlertDialog dialog = new LiveDialog.Builder(this).setTitle("Language")
+            .setSingleChoiceItems(names.toArray(new String[0]), Texts.CODES.indexOf(Texts.chosen(this)) + 1, (choice,which) -> {
+                choice.dismiss();
+                if (Texts.choose(this, which == 0 ? Texts.SAME_AS_TWITCH : Texts.CODES.get(which - 1))) app.languageChanged();
+            }).setNegativeButton("Cancel",null).create();
+        dialog.show();
+        return dialog;
+    }
+
+    void languageChanged() {
+        startupProgress.setContentDescription(Texts.t("Twitch page loading progress"));
+        showStartupState();
     }
 
     AlertDialog qualitySettings(boolean mobile) {
@@ -963,7 +1017,7 @@ public final class MainActivity extends Activity {
                 app.video.saveQuality(mobile, which);
                 app.phoneUi.sendChoices();
                 choice.dismiss();
-                Toast.makeText(this, "Used from the next stream or video", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, Texts.t("Used from the next stream or video"), Toast.LENGTH_SHORT).show();
             }).setNegativeButton("Cancel",null).create();
         dialog.show();
         return dialog;
@@ -1032,7 +1086,7 @@ public final class MainActivity extends Activity {
         try {
             startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg));
         } catch (ActivityNotFoundException | SecurityException unavailable) {
-            Toast.makeText(this, "Open Android Settings, then Apps > OnlyLive > Open by default.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, Texts.t("Open Android Settings, then Apps > OnlyLive > Open by default."), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -1044,17 +1098,17 @@ public final class MainActivity extends Activity {
         Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, payload);
         if (title != null && !title.isEmpty()) send.putExtra(Intent.EXTRA_SUBJECT, title);
         try {
-            startActivity(Intent.createChooser(send, "Share"));
+            startActivity(Intent.createChooser(send, Texts.t("Share")));
             return true;
         } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, "No app is available to share this link", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Texts.t("No app is available to share this link"), Toast.LENGTH_SHORT).show();
             return false;
         }
     }
 
     private void extensions(Runnable back) {
         if (!app.ready) {
-            Toast.makeText(this, "Still loading. Try again in a moment.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Texts.t("Still loading. Try again in a moment."), Toast.LENGTH_SHORT).show();
             // After a start that took too long, this is the next try.
             app.installExtensions();
             if (back != null) back.run();
@@ -1075,7 +1129,7 @@ public final class MainActivity extends Activity {
                 if (!button.isEnabled()) return;
                 button.setEnabled(false);
                 app.setExtensionEnabled(key, checked, () -> extensionChanged(menu[0], back), () -> {
-                    Toast.makeText(this, String.format("Could not change %s", name), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, Texts.t("Could not change %s", name), Toast.LENGTH_SHORT).show();
                     extensionChanged(menu[0], back);
                 });
             });
@@ -1129,7 +1183,7 @@ public final class MainActivity extends Activity {
         heading.setTextColor(Color.WHITE);
         toolbar.addView(heading, new LinearLayout.LayoutParams(0, -2, 1));
         Button done = new Button(this);
-        done.setText("Done");
+        done.setText(Texts.t("Done"));
         done.setAllCaps(false);
         LiveDialog.button(done, false);
         done.setOnClickListener(v -> leaveExtensionOptions());
@@ -1211,12 +1265,16 @@ public final class MainActivity extends Activity {
         if (on) keepHeldSoon();
         else if (stopped && held) letGo();
         // Closing the small window ends the video; opening the app from it does not.
-        if (!on && stopped) app.pauseVideo();
+        if (!on && stopped) {
+            app.pauseVideo();
+            app.phoneUi.seen(false);
+        }
     }
 
     @Override protected void onStart() {
         super.onStart();
         stopped = false;
+        app.phoneUi.seen(true);
         // The small window comes back after the screen was off, without the app being in front.
         if (isInPictureInPictureMode()) hold(true);
     }
@@ -1255,6 +1313,7 @@ public final class MainActivity extends Activity {
             EventLog.i("OnlyLive", "Stopped with a video, small window " + (opening ? "stays" : "gone"));
             if (opening) keepHeldSoon(); else letGo();
         }
+        if (!isInPictureInPictureMode() || !screenOn()) app.phoneUi.seen(false);
         if (!app.playing) app.session.setPriorityHint(GeckoSession.PRIORITY_DEFAULT);
         super.onStop();
     }

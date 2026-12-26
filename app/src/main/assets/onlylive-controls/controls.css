@@ -34,3 +34,45 @@ h1[tabindex="-1"], h2[tabindex="-1"] {
 #onlylive-menu-button {
     cursor: pointer;
 }
+
+/* Pulled down at the top of a page. */
+#onlylive-pull {
+    position: fixed;
+    z-index: 5000;
+    top: 62px;
+    left: 50%;
+    box-sizing: border-box;
+    width: 42px;
+    height: 42px;
+    margin-left: -21px;
+    padding: 10px;
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 50%;
+    background: #1f1f23;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .5);
+    opacity: var(--pull);
+    transform: translateY(calc((var(--pull) - 1) * 60px)) rotate(calc(var(--pull) * 270deg));
+    pointer-events: none;
+}
+#onlylive-pull i {
+    display: block;
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    border: 2.5px solid var(--ol-accent, #a970ff);
+    border-top-color: transparent;
+    border-radius: 50%;
+}
+#onlylive-pull:not([data-ready]) i { opacity: .7; }
+#onlylive-pull[data-turning] i { animation: onlylive-turn .7s linear infinite; }
+@keyframes onlylive-turn { to { transform: rotate(1turn); } }
+
+/* A page slides in from the side. */
+#page-main-content-wrapper { overflow-x: clip; }
+/* What is pressed gives way a little. */
+@media (prefers-reduced-motion: no-preference) {
+    html:not([data-onlylive-still]) :is(article button, article a:has(img), a[href^="/directory/category/"]:has(img), #onlylive-settings-button, #onlylive-menu-button) { transition: scale .16s ease-out, background-color .16s; }
+    html:not([data-onlylive-still]) :is(article button, article a:has(img), a[href^="/directory/category/"]:has(img)):active { scale: .98; }
+    html:not([data-onlylive-still]) :is(div:has(> a[href="/directory"]) > a[href="/home"], div:has(> a[href="/home"]) > a[href="/directory"], div:has(> a[href="/home"]) > a[href="/"]) { transition: scale .16s ease-out; }
+    html:not([data-onlylive-still]) :is(div:has(> a[href="/directory"]) > a[href="/home"], div:has(> a[href="/home"]) > a[href="/directory"], div:has(> a[href="/home"]) > a[href="/"], #onlylive-settings-button):active { scale: .95; }
+}

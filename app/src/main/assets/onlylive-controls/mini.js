@@ -32,7 +32,7 @@
     function corner(ratio) {
         let width = Math.min(240, innerWidth * .5), height = width / ratio;
         if (ratio < 1) { height = Math.min(230, innerHeight * .3); width = Math.max(112, height * ratio); }
-        return { left: innerWidth - 12 - width, top: innerHeight - bottom() - height, width, height };
+        return { left: choices.miniLeft ? 12 : innerWidth - 12 - width, top: innerHeight - bottom() - height, width, height };
     }
     function put(box, at) { for (const side of ['left', 'top', 'width', 'height']) { const value = at[side] + 'px'; if (box.style[side] !== value) box.style[side] = value; } }
     function settle() { if (held && !held.falls && !held.opens && !page.small) put(held.box, corner(held.ratio)); }
@@ -58,9 +58,9 @@
     function label() {
         if (!held?.controls) return;
         const { open, play, end } = held.controls, runs = !held.video.paused && !held.video.ended;
-        open.setAttribute('aria-label', 'Open stream');
-        end.setAttribute('aria-label', 'Close stream');
-        play.setAttribute('aria-label', runs ? 'Pause' : 'Play');
+        open.setAttribute('aria-label', page.say('Open stream'));
+        end.setAttribute('aria-label', page.say('Close stream'));
+        play.setAttribute('aria-label', page.say(runs ? 'Pause' : 'Play'));
         play.querySelector('path').setAttribute('d', runs ? PAUSE : PLAY);
     }
     function addControls() {
@@ -194,6 +194,8 @@
     }
     // A finger on the small player. Down, or out at its side, takes it away like the cross; up opens the stream.
     const SLACK = 10, FLICK = .3;
+    /** The side it is on is the one it goes out at: 1 is the right one. */
+    const out = () => choices.miniLeft ? -1 : 1;
     function followFinger(mine) {
         const { box } = mine, listen = (type, use, passive) => box.addEventListener(type, event => { if (event.isTrusted) use(event); }, { passive });
         let hand = null;
@@ -220,9 +222,9 @@
             }
             event.preventDefault();
             // How far it is on its way. The other way it hardly moves.
-            const far = hand.far = hand.way === 'side' ? right : hand.way === 'down' ? down : -down;
+            const far = hand.far = hand.way === 'side' ? right * out() : hand.way === 'down' ? down : -down;
             const shown = far > 0 ? Math.max(0, far - SLACK) : far * .15;
-            if (hand.way === 'side') place(shown, 0); else place(0, hand.way === 'down' ? shown : -shown);
+            if (hand.way === 'side') place(shown * out(), 0); else place(0, hand.way === 'down' ? shown : -shown);
             hand.path = noted(hand.path, event.timeStamp, far);
         }, false);
         listen('touchend', event => {
@@ -230,7 +232,7 @@
             // No tap on the button below the finger.
             event.preventDefault();
             const end = [...event.changedTouches].find(({ identifier }) => identifier === hand.id), { way } = hand;
-            const far = !end ? hand.far : way === 'side' ? end.clientX - hand.x : way === 'down' ? end.clientY - hand.y : hand.y - end.clientY;
+            const far = !end ? hand.far : way === 'side' ? (end.clientX - hand.x) * out() : way === 'down' ? end.clientY - hand.y : hand.y - end.clientY;
             const speed = speedOf(far === hand.far ? hand.path : noted(hand.path, event.timeStamp, far), event.timeStamp);
             const enough = way === 'side' ? box.offsetWidth * .4 : Math.min(70, box.offsetHeight * .5);
             if (held !== mine || mine.opens || mine.closes || !(far > enough && speed > -.2 || far > 20 && speed > FLICK)) { back(); return; }
@@ -245,8 +247,8 @@
         mine.closes = true;
         ask(video, 'pause');
         if (!moves()) { release(); return; }
-        const left = side ? innerWidth - at.left + edge : 0, down = side ? 0 : innerHeight - at.top + edge;
-        const time = Math.min(260, Math.max(120, (left || down) / Math.max(speed, .9)));
+        const left = !side ? 0 : out() > 0 ? innerWidth - at.left + edge : -at.right - edge, down = side ? 0 : innerHeight - at.top + edge;
+        const time = Math.min(260, Math.max(120, (Math.abs(left) || down) / Math.max(speed, .9)));
         const to = `translate(${left}px, ${down}px)` + (from === 'none' ? '' : ' ' + from);
         box.toggleAttribute('data-moving', true);
         motion.run(box, [{ transform: from }, { transform: to }], time, speed > FLICK ? 'linear' : 'ease-in').then(() => { if (held === mine) release(); });
@@ -453,6 +455,7 @@
     for (const type of ['resize', 'transitionend']) window.addEventListener(type, () => requestAnimationFrame(settle));
     page.changes.add(() => {
         if (held && !held.falls && !held.opens && choices.mini === false) close();
+        label();
         settle();
     });
 })();

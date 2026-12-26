@@ -74,11 +74,11 @@ final class SleepTimerMenu {
         Runnable tell = new Runnable() {
             @Override public void run() {
                 off.setVisibility(timer.active() ? View.VISIBLE : View.GONE);
-                String text = timer.endOfVideo() ? "Stops at the end of this video" : "The sound fades out at the end.";
+                String text = Texts.t(timer.endOfVideo() ? "Stops at the end of this video" : "The sound fades out at the end.");
                 if (timer.left() > 0) {
                     long seconds = (timer.left() + 999) / 1000;
-                    text = String.format("Stops in %s", seconds < 60 ? String.format(java.util.Locale.ROOT, "0:%02d", seconds)
-                        : duration((int)((seconds + 59) / 60)));
+                    text = Texts.t("Stops in %s", seconds < 60 ? String.format(java.util.Locale.ROOT, "0:%02d", seconds)
+                        : Texts.duration((int)((seconds + 59) / 60)));
                 }
                 if (!text.contentEquals(status.getText())) status.setText(text);
                 status.postDelayed(this, 1_000L);
@@ -95,11 +95,6 @@ final class SleepTimerMenu {
         return dialog[0];
     }
 
-    static String duration(int minutes) {
-        int hours = minutes / 60, rest = minutes % 60;
-        return hours == 0 ? minutes + " min" : rest == 0 ? hours + " h" : hours + " h " + rest + " min";
-    }
-
     private static int dp(Activity activity, int value) { return LiveDialog.dp(activity, value); }
 
     private static NumberPicker wheel(Activity activity, LinearLayout row, String name, int most) {
@@ -107,7 +102,7 @@ final class SleepTimerMenu {
         column.setOrientation(LinearLayout.VERTICAL);
         column.setGravity(Gravity.CENTER_HORIZONTAL);
         TextView label = new TextView(activity);
-        label.setText(name);
+        label.setText(Texts.t(name));
         label.setTextColor(0xffaeb9c4);
         label.setTextSize(13);
         column.addView(label, new LinearLayout.LayoutParams(-2, -2));
@@ -115,7 +110,7 @@ final class SleepTimerMenu {
         wheel.setMinValue(0);
         wheel.setMaxValue(most);
         wheel.setWrapSelectorWheel(true);
-        wheel.setContentDescription(name);
+        wheel.setContentDescription(Texts.t(name));
         if (android.os.Build.VERSION.SDK_INT >= 29) wheel.setTextColor(Color.WHITE);
         column.addView(wheel, new LinearLayout.LayoutParams(dp(activity, 96), -2));
         row.addView(column, new LinearLayout.LayoutParams(-2, -2));
@@ -124,7 +119,7 @@ final class SleepTimerMenu {
 
     private static Button button(Activity activity, LinearLayout content, String text, boolean primary) {
         Button button = new Button(activity);
-        button.setText(text);
+        button.setText(Texts.t(text));
         button.setAllCaps(false);
         button.setMinHeight(dp(activity, 48));
         LiveDialog.button(button, primary);

@@ -28,7 +28,9 @@
         if (level < 1) fade();
     }, true);
 
-    const page = globalThis.onlylivePage = { choices: { swipe: false, mini: true, audio: false, moves: true }, mini: null, back: null, keepChoices: () => save(CHOICES, JSON.stringify(page.choices)), changes: new Set(), small: false, restUntil: 0, pip: null, connected: null, swiping: null };
+    const page = globalThis.onlylivePage = { choices: { swipe: false, mini: true, miniLeft: false, audio: false, moves: true }, mini: null, back: null, keepChoices: () => save(CHOICES, JSON.stringify(page.choices)), changes: new Set(), small: false, restUntil: 0, pip: null, connected: null, swiping: null, start: 0, away: false, texts: {} };
+    /** A text of OnlyLive in the language of the app. */
+    page.say = english => page.texts[english] || english;
     page.tell = message => {
         if (!port) return false;
         try { port.postMessage(message); return true; } catch (_) { return false; }
@@ -49,7 +51,7 @@
         if (before && !small) setTimeout(() => { if (!page.small) window.dispatchEvent(new Event('resize')); }, 300);
     }
 
-    const THEME = 'onlylive-theme', LIMIT = 'onlylive-quality-limit', CHOICES = 'onlylive-choices';
+    const THEME = 'onlylive-theme', LIMIT = 'onlylive-quality-limit', CHOICES = 'onlylive-choices', TEXTS = 'onlylive-texts';
     const saved = name => { try { return localStorage.getItem(name); } catch (_) { return null; } };
     function save(name, value) { try { localStorage.setItem(name, value); } catch (_) { /* The app says it again on the next page. */ } }
 
@@ -87,10 +89,17 @@
             const { choices } = page;
             choices.swipe = message.swipe === true;
             choices.mini = message.mini !== false;
+            choices.miniLeft = message.miniLeft === true;
             choices.audio = message.audio === true;
             choices.moves = message.moves !== false;
             page.keepChoices();
             limitQuality(message.limit);
+            page.start = Number.isInteger(message.start) && message.start > 0 ? message.start : 0;
+        }
+        else if (message?.type === 'away') page.away = message.enabled === true;
+        else if (message?.type === 'texts') {
+            page.texts = message.texts && typeof message.texts === 'object' ? message.texts : {};
+            save(TEXTS, JSON.stringify(page.texts));
         }
         // Without an answer the app goes one page back by itself.
         else if (message?.type === 'back') { if (page.back) { page.tell({ back: true }); page.back(); } return; }
@@ -101,6 +110,12 @@
         else if (message?.type === 'update') root?.toggleAttribute('data-onlylive-update', message.available === true);
         for (const change of page.changes) change();
     }
+    /** The app's own language, unless another one is chosen there, is the one of Twitch. */
+    function tellLanguage() {
+        const { lang } = document.documentElement || {};
+        if (lang) page.tell({ language: lang });
+    }
+    document.addEventListener('DOMContentLoaded', tellLanguage);
     function connect() {
         clearTimeout(retry);
         retry = null;
@@ -115,6 +130,7 @@
                 if (waits < 6) retry = setTimeout(connect, 500 * 2 ** waits++);
             });
             page.connected?.();
+            tellLanguage();
         } catch (_) {
             port = null;
             if (waits < 6) retry = setTimeout(connect, 500 * 2 ** waits++);
@@ -124,7 +140,8 @@
     window.addEventListener('pagehide', () => { const old = port; port = null; clearTimeout(retry); try { old?.disconnect(); } catch (_) { /* Already closed. */ } });
     window.addEventListener('pageshow', () => { waits = 0; connect(); });
     // Before the first picture; the app's answer comes later.
-    try { const { mini, audio, moves } = JSON.parse(saved(CHOICES)); Object.assign(page.choices, { mini: mini !== false, audio: audio === true, moves: moves !== false }); } catch (_) { /* The app sends them. */ }
+    try { const { mini, miniLeft, audio, moves } = JSON.parse(saved(CHOICES)); Object.assign(page.choices, { mini: mini !== false, miniLeft: miniLeft === true, audio: audio === true, moves: moves !== false }); } catch (_) { /* The app sends them. */ }
+    try { page.texts = JSON.parse(saved(TEXTS)) || {}; } catch (_) { /* The app sends them. */ }
     try { showTheme(JSON.parse(saved(THEME))); } catch (_) { /* The app sends it. */ }
     connect();
 })();

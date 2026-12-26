@@ -83,7 +83,7 @@ final class UpdatePrompt extends Dialog {
                 findViewById(R.id.update_progress_group).setVisibility(View.VISIBLE);
                 progress.setIndeterminate(true);
                 primary.setVisibility(View.GONE);
-                secondary.setText("Cancel");
+                secondary.setText(Texts.t("Cancel"));
                 setCancelable(false);
                 break;
             case READY:
@@ -108,11 +108,11 @@ final class UpdatePrompt extends Dialog {
             progress.setProgress(percent);
             progressLabel.setText(NumberFormat.getPercentInstance().format(percent / 100.0));
         } else if (percent < -2) {
-            progressLabel.setText(String.format(getContext().getString(R.string.update_downloaded_amount), -percent - 2));
+            progressLabel.setText(Texts.t(getContext().getString(R.string.update_downloaded_amount), -percent - 2));
         }
     }
 
-    private String text(int id) { return getContext().getString(id); }
+    private String text(int id) { return Texts.t(getContext().getString(id)); }
 
     private int dp(int value) {
         return Math.round(value * getContext().getResources().getDisplayMetrics().density);

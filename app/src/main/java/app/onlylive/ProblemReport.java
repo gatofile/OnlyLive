@@ -21,7 +21,7 @@ final class ProblemReport {
             "\nMemory: " + memory(app) +
             "\nBattery: " + battery(app) +
             "\nVideo decoding: " + (app.decoding == null ? "unknown" : app.decoding) +
-            "\nLanguage: " + java.util.Locale.getDefault().toLanguageTag() +
+            "\nLanguage: " + Texts.code() + ", phone: " + java.util.Locale.getDefault().toLanguageTag() +
             "\nBlack theme: " + onOff(Theme.black()) + ", accent: " + Theme.NAMES[Theme.choice()] + ", animations: " + onOff(app.animations()) +
             "\n" + app.video +
             "\nExtensions: " + app.extensionStates() +

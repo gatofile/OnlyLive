@@ -1,4 +1,4 @@
-// Movement when a stream opens. mini.js has closing. The player itself is not moved: a picture of the stream travels
+// Movement when a page changes and when a stream opens. mini.js has closing. The player itself is not moved: a picture of the stream travels
 // above the page, and is gone when the stream plays.
 (() => {
     'use strict';
@@ -114,9 +114,46 @@
 
     page.motion = { EASE, HEADER, watching, same, moves, frame, boxOf, pageVideo, between, run, placeOfPlayer, coverPage };
 
-    window.addEventListener('popstate', () => { if (!page.motion.going) turn++; }, true);
+    // Pages slide in a little: from the side of the tab that was tapped, and from the other side on the way back. The page
+    // of a stream has its own way in.
+    let side = null;
+    const barOf = target => {
+        const tab = target.closest('a[href="/"], a[href="/directory"], a[href="/home"]'), box = tab?.getBoundingClientRect();
+        return box && box.height > 30 && box.height < 100 && box.top > innerHeight - 150 ? tab : null;
+    };
+    const tabNow = bar => [...bar.querySelectorAll('a[href]')].find(({ pathname }) => pathname === '/' ? location.pathname === '/' : location.pathname.startsWith(pathname));
+    function sideOf(target) {
+        const link = target.closest('a[href]');
+        if (!link || link.origin !== location.origin || link.pathname === location.pathname) return;
+        const tab = barOf(target);
+        if (tab) {
+            const icon = tab.querySelector('svg'), before = tabNow(tab.parentElement);
+            icon?.animate([{ transform: 'none' }, { transform: 'scale(1.16)', offset: .4 }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
+            side = before && before !== tab ? Math.sign(tab.getBoundingClientRect().left - before.getBoundingClientRect().left) * 28 : 0;
+        } else side = 28;
+    }
+    let shown = location.pathname;
+    function showPage(node) {
+        const from = side ?? 28, left = watching(shown);
+        side = null;
+        shown = location.pathname;
+        if (watching() || !moves() || typeof node.animate !== 'function') return;
+        node.animate([{ opacity: 0, transform: `translateX(${left ? 0 : from}px)` }, { opacity: 1, transform: 'none' }], { duration: 300, easing: EASE });
+    }
+    new MutationObserver(records => {
+        if (shown === location.pathname) return;
+        const added = records.filter(({ target }) => target.id === 'page-main-content-wrapper').flatMap(({ addedNodes }) => [...addedNodes]).find(node => node.nodeType === 1);
+        if (added) showPage(added);
+    }).observe(document, { childList: true, subtree: true });
+    function still() { document.documentElement?.toggleAttribute('data-onlylive-still', page.choices.moves === false); }
+    page.changes.add(still);
+    still();
+
+    window.addEventListener('popstate', () => { if (!page.motion.going) { turn++; side = -28; } }, true);
     window.addEventListener('click', event => {
         if (!event.target.closest || !event.isTrusted || !moves()) return;
+        side = null;
+        sideOf(event.target);
         const found = pictureOf(event.target);
         if (found) open(found);
     }, true);

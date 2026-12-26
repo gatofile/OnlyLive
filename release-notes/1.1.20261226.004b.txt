@@ -1,0 +1,9 @@
+• Mini player: go back or pull a stream down, and it plays on small in the corner, right or left
+• Audio only: a cover instead of the video, to save data
+• Default video quality: streams start in the quality you choose, for Wi-Fi and for mobile data
+• Less data with the app in the background or the screen off
+• Streams open and close with an animation, pages slide in, and buttons react when you press them
+• Lists stay where you were when you come back
+• A circle shows when you pull down to refresh
+• OnlyLive in 32 languages: the one Twitch uses, or your choice in More settings
+• Holding the Twitch logo no longer opens the settings: they are on the profile page, behind the gear
