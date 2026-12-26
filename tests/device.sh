@@ -122,11 +122,22 @@ stream() {
     adb shell input tap 240 630
     sleep 25; picture 09-stream
     adb logcat -d -s OnlyLive:I | grep -F "Video of" || echo "No video"
-    adb shell settings put system accelerometer_rotation 0
-    adb shell settings put system user_rotation 1; sleep 6; picture 10-sideways
-    adb shell input swipe 1900 800 1900 400 1500 & sleep 1; picture 11-volume; wait $! || true
-    adb shell input swipe 500 800 500 400 1500 & sleep 1; picture 12-brightness; wait $! || true
-    adb shell settings put system user_rotation 0; sleep 5; picture 13-upright
+    # Twitch asks a visitor for an account over the video.
+    for _ in 1 2 3; do find_text "Continue watching" >/dev/null && tap "Continue watching"; sleep 1; done
+    adb shell input tap 540 450; sleep 1; picture 10-player
+    local at
+    if at=$(find_text "fullscreen") || at=$(find_text "full screen"); then
+        adb shell input tap 540 450; sleep 4; adb shell input tap 540 450; sleep .5
+        adb shell input tap $at; sleep 6; picture 11-fullscreen
+        local wide tall
+        read -r wide tall < <(adb shell dumpsys window displays | grep -oE "cur=[0-9]+x[0-9]+" | head -1 | tr -c '0-9\n' ' ')
+        echo "Screen $wide x $tall"
+        adb shell input swipe $((wide * 8 / 10)) $((tall * 7 / 10)) $((wide * 8 / 10)) $((tall * 4 / 10)) 3000 & sleep 2; picture 12-volume; wait $! || true
+        adb shell input swipe $((wide * 2 / 10)) $((tall * 7 / 10)) $((wide * 2 / 10)) $((tall * 4 / 10)) 3000 & sleep 2; picture 13-brightness; wait $! || true
+    else
+        echo "No fullscreen button"
+        python3 -c "import xml.etree.ElementTree as E;[print(n.get('class'),n.get('text'),n.get('content-desc'),n.get('bounds')) for n in E.parse('ui.xml').iter('node') if n.get('text') or n.get('content-desc')]"
+    fi
     adb shell input keyevent 3; sleep 6; picture 14-small-window
     adb shell dumpsys activity activities | grep -m2 -iE "mode=pinned|mInPictureInPictureMode=true" || echo "Not in picture-in-picture"
     sleep 10; picture 15-small-window-later
