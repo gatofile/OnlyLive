@@ -1,0 +1,37 @@
+[
+ {
+  "tag_name": "v1.1.20261226.001",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-26T17:20:47Z",
+  "body": "• Picture-in-picture when you leave the app while a stream or video plays\n• Swipe up or down on the video in fullscreen: brightness on the left, volume on the right\n• Sleep timer that fades the sound out\n• Highest video quality for Wi-Fi and for mobile data\n• Black theme and accent colors\n• New settings with icons and animations. Hold the Twitch logo to open them\n• Browse, Sleep timer and Settings when you hold the app icon\n• Twitch loads again by itself when the connection returns or the page stops\n• What's new shows what every version added\n• Updates continue where they stopped and show what's new first. Automatic checks and betas are a choice\n• More settings: free up space, video decoding, report a problem, restore defaults"
+ },
+ {
+  "tag_name": "v1.0.3",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-18T08:06:51Z",
+  "body": "Adds verified in-app APK downloads, optional automatic downloads on unmetered networks, Twitch stream/VOD/clip link routing, share target, and a one-time popup that opens Android link settings. Preserves existing app data."
+ },
+ {
+  "tag_name": "v1.0.2",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-03T12:48:01Z",
+  "body": "OnlyLive 1.0.2 Android APK and in-app update metadata.\n\nDownload the APK from Assets below. The source archives point to the existing main commit, which declares version 1.0.1."
+ },
+ {
+  "tag_name": "v1.0.1",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-03T11:46:21Z",
+  "body": "- Hide the blocked-ad counter overlay on the player.\n- Open **OnlyLive settings** from Twitch's Settings page.\n- Pull down past the top of the current page and release to refresh. Tap the Twitch logo to open or refresh Home.\n\nOnlyLive 1.0.0 will offer this update through its GitHub update check."
+ },
+ {
+  "tag_name": "v1.0.0",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-03T11:31:39Z",
+  "body": "OnlyLive opens Twitch's mobile site on Android 8.0 and later. It bundles\nuBlock Origin and NoAds for Twitch, a TwitchAdSolutions-based extension that supports\nthe mobile site. Filtering depends on Twitch's ad delivery, and some\nbreaks may still appear or briefly buffer.\n\nDownload **OnlyLive-1.0.0.apk** under **Assets**. Future updates are offered\non launch, or through **Settings → Check for updates** from the launcher\nshortcut."
+ }
+]

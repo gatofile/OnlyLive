@@ -8,6 +8,12 @@
         <item name="android:colorAccent">#00AFF0</item>
     </style>
     <style name="AppTheme" parent="BaseAppTheme" />
+    <style name="LiveDialogAnimation">
+        <item name="android:windowEnterAnimation">@anim/dialog_open</item>
+        <item name="android:windowExitAnimation">@anim/dialog_close</item>
+    </style>
     <string name="settings_label">Settings</string>
     <string name="home_label">Twitch start</string>
+    <string name="browse_label">Browse</string>
+    <string name="sleep_label">Sleep timer</string>
 </resources>

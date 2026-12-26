@@ -40,6 +40,34 @@
         scope.AdSegmentCache = new Map();
         scope.AllSegmentsAreAdSegments = false;
     }
+    // Added for OnlyLive: the highest quality that the person chose in the app. onlylive-controls keeps it here.
+    function readQualityLimit() {
+        try { return Number(localStorage.getItem('onlylive-quality-limit')) || 0; } catch { return 0; }
+    }
+    window.addEventListener('onlylive-quality-limit', () => postTwitchWorkerMessage('OnlyLiveQualityLimit', readQualityLimit()));
+    function limitQuality(encodingsM3u8, limit) {
+        if (!(limit > 0)) return encodingsM3u8;
+        const lines = encodingsM3u8.replaceAll('\r', '').split('\n');
+        const variants = [];
+        for (let i = 0; i < lines.length - 1; i++) {
+            const resolution = lines[i].startsWith('#EXT-X-STREAM-INF') && lines[i].match(/[:,]RESOLUTION=(\d+)x(\d+)/);
+            if (!resolution) continue;
+            const group = lines[i].match(/[:,]VIDEO="([^"]*)"/);
+            variants.push({ line: i, height: Math.min(Number(resolution[1]), Number(resolution[2])), group: group ? group[1] : null });
+        }
+        if (!variants.length) return encodingsM3u8;
+        // A stream that has nothing that small still plays, in its smallest quality.
+        const most = Math.max(limit, Math.min(...variants.map((x) => x.height)));
+        const dropped = variants.filter((x) => x.height > most);
+        const kept = new Set(variants.filter((x) => x.height <= most).map((x) => x.group));
+        const groups = new Set(dropped.map((x) => x.group).filter((x) => x !== null && !kept.has(x)));
+        const away = new Set(dropped.flatMap((x) => [x.line, x.line + 1]));
+        return lines.filter((line, i) => {
+            if (away.has(i)) return false;
+            const group = line.startsWith('#EXT-X-MEDIA:') && line.match(/[:,]GROUP-ID="([^"]*)"/);
+            return !group || !groups.has(group[1]);
+        }).join('\n');
+    }
     let twitchPlayerAndState = null;
     let localStorageHookFailed = false;
     const twitchWorkers = [];
@@ -114,6 +142,8 @@
                 }
                 const newBlobStr = `
                     const pendingFetchRequests = new Map();
+                    let OnlyLiveQualityLimit = ${readQualityLimit()};
+                    ${limitQuality.toString()}
                     ${stripAdSegments.toString()}
                     ${processM3U8.toString()}
                     ${hookWorkerFetch.toString()}
@@ -157,6 +187,8 @@
                                     resolve(response);
                                 }
                             }
+                        } else if (e.data.key == 'OnlyLiveQualityLimit') {
+                            OnlyLiveQualityLimit = e.data.value;
                         } else if (e.data.key == 'SimulateAds') {
                             SimulatedAdsDepth = e.data.value;
                             console.log('SimulatedAdsDepth: ' + SimulatedAdsDepth);
@@ -541,8 +573,13 @@
                             }
                         }
                         streamInfo.IsMovingOffBackupEncodings = false;
-                        resolve(new Response(replaceServerTimeInM3u8(streamInfo.BackupEncodings ? streamInfo.BackupEncodings : streamInfo.Encodings, serverTime)));
+                        resolve(new Response(limitQuality(replaceServerTimeInM3u8(streamInfo.BackupEncodings ? streamInfo.BackupEncodings : streamInfo.Encodings, serverTime), OnlyLiveQualityLimit)));
                     });
+                }
+                else if (OnlyLiveQualityLimit > 0 && /\/vod\/.*\.m3u8(\?|$)/.test(url)) {
+                    // Added for OnlyLive: past broadcasts have no ads to filter, only the quality limit.
+                    return realFetch(url, options).then(async (response) => response.status !== 200 ? response
+                        : new Response(limitQuality(await response.text(), OnlyLiveQualityLimit), { status: response.status, headers: response.headers }));
                 }
             }
             return realFetch.apply(this, arguments);

@@ -1,0 +1,68 @@
+/* The black theme and the accent color of OnlyLive settings, through Twitch's own names for its colors. */
+html[data-onlylive-black], html[data-onlylive-black] :is(body, #root, [class*="tw-root--theme"]) {
+    --color-background-body: #000 !important;
+    --color-background-base: #000 !important;
+    --color-background-alt: #0a0a0c !important;
+    --color-background-alt-2: #111114 !important;
+    --color-background-float: #111114 !important;
+}
+html[data-onlylive-black], html[data-onlylive-black] body { background-color: #000 !important; }
+html[data-onlylive-accent], html[data-onlylive-accent] :is(body, #root, [class*="tw-root--theme"]) {
+    --color-background-accent: var(--ol-button) !important;
+    --color-background-button-primary-default: var(--ol-button) !important;
+    --color-background-button-primary-hover: var(--ol-button) !important;
+    --color-background-button-primary-active: var(--ol-button) !important;
+    --color-background-toggle-checked: var(--ol-button) !important;
+    --color-fill-brand: var(--ol-accent) !important;
+    --color-text-brand: var(--ol-accent) !important;
+    --color-text-link: var(--ol-accent) !important;
+    --color-text-link-hover: var(--ol-accent) !important;
+    --color-text-tab-active: var(--ol-accent) !important;
+    --color-border-brand: var(--ol-accent) !important;
+    --color-border-tab-active: var(--ol-accent) !important;
+}
+
+/* Picture-in-picture shows the video and nothing else. */
+html[data-onlylive-pip], html[data-onlylive-pip] body { overflow: hidden !important; background: #000 !important; }
+html[data-onlylive-pip] body * { visibility: hidden !important; }
+html[data-onlylive-pip] [data-onlylive-pip-part] {
+    transform: none !important;
+    translate: none !important;
+    scale: none !important;
+    rotate: none !important;
+    perspective: none !important;
+    filter: none !important;
+    backdrop-filter: none !important;
+    contain: none !important;
+    container-type: normal !important;
+    content-visibility: visible !important;
+    will-change: auto !important;
+    clip-path: none !important;
+    mask: none !important;
+    opacity: 1 !important;
+    transition: none !important;
+    animation: none !important;
+}
+html[data-onlylive-pip] body [data-onlylive-pip-part="video"] {
+    visibility: visible !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    object-fit: contain !important;
+    z-index: 2147483647 !important;
+}
+
+/* An update is waiting: a dot on the way to OnlyLive settings. */
+html[data-onlylive-update] #onlylive-settings-button::after {
+    content: "";
+    width: 10px;
+    height: 10px;
+    margin-inline-start: 8px;
+    border-radius: 50%;
+    background: var(--ol-accent, #00aff0);
+}

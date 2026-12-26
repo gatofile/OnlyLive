@@ -12,4 +12,4 @@ NoAds for Twitch 1.1.0 by Theme (weltenaichaos), MIT License.
 Bundled from the official Mozilla Add-ons distribution, SHA-256
 089dffd024a1b9994f4b4e66a9d88839793882d3d245c34e394124e3109ee9e5.
 https://addons.mozilla.org/en-US/firefox/addon/noads-for-twitch/
-The addon includes its MIT license and TwitchAdSolutions notices.
+The addon includes its MIT license and TwitchAdSolutions notices. OnlyLive adds an optional highest quality to its script.js.

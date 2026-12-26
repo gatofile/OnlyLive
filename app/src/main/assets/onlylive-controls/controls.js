@@ -1,4 +1,5 @@
 (() => {
+    const page = globalThis.onlylivePage;
     const isSettings = () => /^\/settings(?:\/|$)/.test(location.pathname);
     const button = document.createElement('button');
     button.type = 'button';
@@ -58,6 +59,14 @@
         refresh('refresh-home');
     }, true);
 
+    // A long press on the logo is a way to the settings that does not need an account.
+    window.addEventListener('contextmenu', event => {
+        if (!event.isTrusted || document.fullscreenElement || !event.target.closest?.(logo)) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        send('open-settings');
+    }, true);
+
     function atTop(target) {
         if (window.scrollY > 1 || (document.scrollingElement?.scrollTop ?? 0) > 1) return false;
         for (let node = target; node instanceof Element; node = node.parentElement) {
@@ -69,7 +78,7 @@
     window.addEventListener('touchstart', event => {
         pull = null;
         if (!event.isTrusted || event.touches.length !== 1 || document.fullscreenElement
-                || event.target.closest?.(blocked) || !atTop(event.target)) return;
+                || event.target.closest?.(blocked) || page?.swiping?.() || !atTop(event.target)) return;
         const touch = event.touches[0];
         pull = { id: touch.identifier, x: touch.clientX, y: touch.clientY };
     }, { capture: true, passive: true });

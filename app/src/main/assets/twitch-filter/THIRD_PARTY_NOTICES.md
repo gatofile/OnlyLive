@@ -26,3 +26,8 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Changes in OnlyLive
+
+`script.js` has an optional highest quality for streams and past broadcasts (`limitQuality`). It does nothing unless it is
+chosen in OnlyLive's settings. The version in `manifest.json` ends in an extra number for that reason.

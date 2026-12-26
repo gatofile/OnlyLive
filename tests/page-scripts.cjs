@@ -1,0 +1,195 @@
+// What OnlyLive adds to Twitch's pages, on small made-up pages: node tests/page-scripts.cjs
+const { chromium } = require('playwright');
+const { readFileSync } = require('fs');
+const { join } = require('path');
+const assert = require('assert');
+
+const ASSETS = join(__dirname, '../app/src/main/assets');
+const read = name => readFileSync(join(ASSETS, name), 'utf8');
+const PAGE = body => `<!doctype html><html class="tw-root--theme-dark"><head><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>html{--color-background-base:#18181b;--color-background-button-primary-default:#9147ff}body{margin:0;background:var(--color-background-base)}#follow{background:var(--color-background-button-primary-default)}</style></head>
+<body><div id="root"><header><a href="/" aria-label="Go to the Twitch home page">Twitch</a></header>${body}<button id="follow">Follow</button><p id="text">Chat</p><div style="height:3000px"></div></div></body></html>`;
+const VIDEO = (style, more = '') => `<div id="around" style="transform:translateY(0);overflow:hidden"><video loop src="/clip.webm" style="${style}" ${more}></video></div>`;
+const PAGES = {
+    '/': VIDEO('width:320px;height:180px', 'muted'),
+    '/somebody': VIDEO('width:400px;height:225px', 'muted'),
+    '/large': VIDEO('position:fixed;inset:0;width:100vw;height:100vh', 'muted').replace('transform:translateY(0);', ''),
+    '/settings': '<main>Account</main>'
+};
+const variant = (name, size, url) => `#EXT-X-MEDIA:TYPE=VIDEO,GROUP-ID="${name}",NAME="${name}",AUTOSELECT=YES,DEFAULT=YES
+#EXT-X-STREAM-INF:BANDWIDTH=1,${size ? `RESOLUTION=${size},` : ''}CODECS="avc1.4D401F,mp4a.40.2",VIDEO="${name}",FRAME-RATE=60.000
+https://video.example.ttvnw.net/${url}.m3u8`;
+const MASTER = ['#EXTM3U', '#EXT-X-TWITCH-INFO:SERVER-TIME="1700000000.00"', variant('chunked', '1920x1080', 'source'), variant('720p60', '1280x720', '720'),
+    variant('480p30', '852x480', '480'), variant('160p30', '284x160', '160'), variant('audio_only', '', 'audio')].join('\n');
+const names = text => [...text.matchAll(/ttvnw\.net\/(\w+)\.m3u8/g)].map(([, name]) => name).join(' ');
+
+(async () => {
+    const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+    const context = await browser.newContext({ viewport: { width: 400, height: 800 }, hasTouch: true, isMobile: true });
+    context.setDefaultTimeout(5000);
+    await context.route('**/*', route => {
+        const url = new URL(route.request().url()), open = { 'Access-Control-Allow-Origin': '*' };
+        if (url.pathname.endsWith('.webm')) return route.fulfill({ contentType: 'video/webm', body: readFileSync(join(__dirname, 'video.webm')) });
+        if (/\/(?:channel\/hls|vod)\//.test(url.pathname)) return route.fulfill({ headers: open, body: MASTER });
+        if (url.pathname.endsWith('.m3u8')) return route.fulfill({ headers: open, body: '#EXTM3U\n#EXTINF:2.000,live\nhttps://video.example.ttvnw.net/a.ts' });
+        if (url.pathname === '/worker.js') return route.fulfill({ contentType: 'text/javascript',
+            body: 'self.addEventListener("message", async event => { if (event.data.ask) self.postMessage({ text: await (await fetch(event.data.ask)).text() }); });' });
+        return route.fulfill({ contentType: 'text/html', body: PAGE(PAGES[url.pathname] || '') });
+    });
+    // The app's side of the connection.
+    await context.addInitScript(() => {
+        const heard = [];
+        window.app = { asked: [], told: [], send: message => heard.forEach(listener => listener(message)) };
+        window.browser = { runtime: {
+            sendNativeMessage: (_, message) => { window.app.asked.push(message); return Promise.resolve(); },
+            connectNative: () => ({ postMessage: message => window.app.told.push(message), disconnect() {},
+                onMessage: { addListener: listener => heard.push(listener) }, onDisconnect: { addListener() {} } })
+        } };
+    });
+    await context.addInitScript(read('twitch-filter/script.js'));
+    await context.addInitScript(read('onlylive-controls/app-link.js') + '\n' + read('onlylive-controls/video.js'));
+
+    const errors = [];
+    async function open(path) {
+        const page = await context.newPage();
+        page.on('pageerror', error => errors.push(path + ': ' + error.message));
+        await page.goto('https://m.twitch.tv' + path);
+        for (const name of ['controls.css', 'page.css']) await page.addStyleTag({ content: read('onlylive-controls/' + name) });
+        await page.evaluate(read('onlylive-controls/controls.js'));
+        return page;
+    }
+    const send = (page, message) => page.evaluate(message => app.send(message), message);
+    const told = (page, name) => page.evaluate(name => app.told.filter(message => name in message).map(message => message[name]), name);
+    const color = (page, selector) => page.evaluate(selector => getComputedStyle(document.querySelector(selector)).backgroundColor, selector);
+    const play = page => page.evaluate(() => document.querySelector('video').play());
+    const touch = async (page, steps, release = true) => {
+        const cdp = await context.newCDPSession(page);
+        for (const [i, [x, y]] of steps.entries()) await cdp.send('Input.dispatchTouchEvent', { type: i ? 'touchMove' : 'touchStart', touchPoints: [{ x, y }] });
+        if (release) await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await page.waitForTimeout(50);
+    };
+    const tests = {
+        async 'colors of the app reach the page and the next one'() {
+            const page = await open('/somebody');
+            assert.equal(await color(page, 'body'), 'rgb(24, 24, 27)');
+            assert.equal(await color(page, '#follow'), 'rgb(145, 71, 255)');
+            await send(page, { type: 'theme', black: true, accent: '#3ddc84', button: '#1f7043' });
+            assert.equal(await color(page, 'body'), 'rgb(0, 0, 0)');
+            assert.equal(await color(page, '#follow'), 'rgb(31, 112, 67)');
+            const next = await open('/settings');
+            assert.equal(await color(next, 'body'), 'rgb(0, 0, 0)');
+            await send(next, { type: 'theme', black: false, accent: 'url(x)', button: '' });
+            assert.equal(await color(next, 'body'), 'rgb(24, 24, 27)');
+            assert.equal(await color(next, '#follow'), 'rgb(145, 71, 255)');
+        },
+        async 'only a video worth a window is told to the app'() {
+            const home = await open('/');
+            await play(home);
+            await home.waitForTimeout(400);
+            assert.equal((await told(home, 'video')).at(-1), null);
+            const page = await open('/somebody');
+            await play(page);
+            await page.waitForFunction(() => app.told.some(message => message.video?.width > 0));
+            const video = (await told(page, 'video')).at(-1);
+            assert(video.right - video.left > 300 && video.bottom > video.top);
+            await page.evaluate(() => document.querySelector('#around').remove());
+            await page.waitForFunction(() => app.told.at(-1).video === null);
+        },
+        async 'picture-in-picture shows the video alone and keeps it playing'() {
+            const page = await open('/somebody');
+            await play(page);
+            await page.waitForFunction(() => app.told.some(message => message.video?.width > 0));
+            await send(page, { type: 'pip', enabled: true });
+            const look = () => page.evaluate(() => {
+                const video = document.querySelector('video'), box = video.getBoundingClientRect();
+                return { text: getComputedStyle(document.querySelector('#text')).visibility, video: getComputedStyle(video).visibility, fills: box.width === innerWidth && box.height === innerHeight };
+            });
+            assert.deepEqual(await look(), { text: 'hidden', video: 'visible', fills: true });
+            await page.waitForTimeout(700);
+            await page.evaluate(() => document.querySelector('video').pause());
+            await page.waitForFunction(() => !document.querySelector('video').paused, null, { timeout: 3000 });
+            await send(page, { type: 'rest', asked: true });
+            await page.evaluate(() => document.querySelector('video').pause());
+            await page.waitForTimeout(1000);
+            assert(await page.evaluate(() => document.querySelector('video').paused));
+            await send(page, { type: 'pip', enabled: false });
+            assert.equal((await look()).text, 'visible');
+            assert.equal((await look()).fills, false);
+        },
+        async 'the sleep timer fades the sound and gives it back'() {
+            const page = await open('/somebody');
+            await page.evaluate(() => { document.querySelector('video').volume = .8; });
+            const volume = () => page.evaluate(() => Math.round(document.querySelector('video').volume * 100));
+            await send(page, { type: 'volume', level: .5 });
+            assert.equal(await volume(), 40);
+            await send(page, { type: 'volume', level: 1 });
+            assert.equal(await volume(), 80);
+        },
+        async 'swipes belong to the sides of the large video'() {
+            const page = await open('/large');
+            await play(page);
+            await touch(page, [[80, 300], [80, 340], [80, 420]]);
+            assert.deepEqual(await told(page, 'swipe'), []);
+            await send(page, { type: 'choices', swipe: true, limit: 0 });
+            await touch(page, [[80, 300], [80, 340], [80, 420]]);
+            assert.deepEqual(await told(page, 'swipe'), [true]);
+            // Reported as a refresh, it would load the page again.
+            assert(!(await page.evaluate(() => app.asked)).includes('refresh-page'));
+            await page.evaluate(() => { document.querySelector('video').style.height = '200px'; dispatchEvent(new Event('resize')); });
+            await page.waitForFunction(() => app.told.some(message => message.swipesOver));
+            const small = await open('/somebody');
+            await send(small, { type: 'choices', swipe: true, limit: 0 });
+            await touch(small, [[80, 150], [80, 200]]);
+            assert.deepEqual(await told(small, 'swipe'), []);
+        },
+        async 'pull, logo, long press and the update dot'() {
+            const page = await open('/settings');
+            await touch(page, [[200, 300], [200, 340], [200, 420]]);
+            assert.deepEqual(await page.evaluate(() => app.asked), ['refresh-page']);
+            await page.waitForTimeout(1300);
+            await page.tap('header a');
+            assert.equal(await page.evaluate(() => app.asked.at(-1)), 'refresh-home');
+            await page.click('header a', { button: 'right' });
+            assert.equal(await page.evaluate(() => app.asked.at(-1)), 'open-settings');
+            const dot = () => page.evaluate(() => getComputedStyle(document.querySelector('#onlylive-settings-button'), '::after').content);
+            assert.equal(await dot(), 'none');
+            await send(page, { type: 'update', available: true });
+            assert.equal(await dot(), '""');
+        },
+        async 'the highest quality holds for streams and past broadcasts'() {
+            const page = await open('/somebody');
+            await page.evaluate(() => {
+                window.player = new Worker(URL.createObjectURL(new Blob(['importScripts("https://m.twitch.tv/worker.js")'])));
+                window.list = url => new Promise(done => {
+                    const hear = event => { if (event.data.text) { player.removeEventListener('message', hear); done(event.data.text); } };
+                    player.addEventListener('message', hear);
+                    player.postMessage({ ask: url });
+                });
+            });
+            const live = () => page.evaluate(() => list('https://usher.ttvnw.net/api/channel/hls/somebody.m3u8?token=1'));
+            const past = () => page.evaluate(() => list('https://usher.ttvnw.net/vod/123.m3u8?token=1'));
+            const all = 'source 720 480 160 audio';
+            assert.equal(names(await live()), all);
+            assert.equal(names(await past()), all);
+            await send(page, { type: 'choices', swipe: false, limit: 480 });
+            assert.equal(names(await live()), '480 160 audio');
+            assert.equal(names(await past()), '480 160 audio');
+            const text = await live();
+            assert(!text.includes('chunked') && !text.includes('720p60') && text.includes('GROUP-ID="480p30"') && text.startsWith('#EXTM3U'));
+            // Nothing that small: the smallest there is.
+            await send(page, { type: 'choices', swipe: false, limit: 100 });
+            assert.equal(names(await live()), '160 audio');
+            await send(page, { type: 'choices', swipe: false, limit: 0 });
+            assert.equal(names(await live()), all);
+        }
+    };
+    let failed = 0;
+    for (const [name, test] of Object.entries(tests)) {
+        try { await test(); console.log('ok   ' + name); }
+        catch (error) { failed++; console.log('FAIL ' + name + '\n' + error.stack.split('\n').slice(0, 12).join('\n')); }
+        for (const page of context.pages()) await page.close();
+    }
+    await browser.close();
+    if (errors.length) { console.log(errors.join('\n')); failed++; }
+    process.exit(failed ? 1 : 0);
+})();

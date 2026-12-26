@@ -1,0 +1,11 @@
+• Picture-in-picture when you leave the app while a stream or video plays
+• Swipe up or down on the video in fullscreen: brightness on the left, volume on the right
+• Sleep timer that fades the sound out
+• Highest video quality for Wi-Fi and for mobile data
+• Black theme and accent colors
+• New settings with icons and animations. Hold the Twitch logo to open them
+• Browse, Sleep timer and Settings when you hold the app icon
+• Twitch loads again by itself when the connection returns or the page stops
+• What's new shows what every version added
+• Updates continue where they stopped and show what's new first. Automatic checks and betas are a choice
+• More settings: free up space, video decoding, report a problem, restore defaults

@@ -1,8 +1,14 @@
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
-    <shortcut android:shortcutId="settings" android:shortcutShortLabel="@string/settings_label">
-        <intent android:action="app.onlylive.SETTINGS" android:targetPackage="app.onlylive" android:targetClass="app.onlylive.MainActivity" />
-    </shortcut>
     <shortcut android:shortcutId="home" android:shortcutShortLabel="@string/home_label" android:icon="@drawable/ic_launcher">
         <intent android:action="app.onlylive.HOME" android:targetPackage="app.onlylive" android:targetClass="app.onlylive.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="browse" android:shortcutShortLabel="@string/browse_label" android:icon="@drawable/ic_launcher">
+        <intent android:action="app.onlylive.BROWSE" android:targetPackage="app.onlylive" android:targetClass="app.onlylive.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="sleep" android:shortcutShortLabel="@string/sleep_label" android:icon="@drawable/ic_launcher">
+        <intent android:action="app.onlylive.SLEEP" android:targetPackage="app.onlylive" android:targetClass="app.onlylive.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="settings" android:shortcutShortLabel="@string/settings_label" android:icon="@drawable/ic_launcher">
+        <intent android:action="app.onlylive.SETTINGS" android:targetPackage="app.onlylive" android:targetClass="app.onlylive.MainActivity" />
     </shortcut>
 </shortcuts>

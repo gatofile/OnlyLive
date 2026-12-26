@@ -9,6 +9,15 @@ import java.util.regex.Pattern;
 final class TwitchLink {
     private static final Pattern TEXT_LINK = Pattern.compile("https?://[^\\s<>\"']+", Pattern.CASE_INSENSITIVE);
 
+    /** Pages that may talk to the app through the controls extension. */
+    static boolean page(String url) {
+        try {
+            URI uri = new URI(url);
+            return "https".equals(uri.getScheme()) && uri.getHost() != null &&
+                java.util.List.of("m.twitch.tv", "www.twitch.tv", "clips.twitch.tv").contains(uri.getHost());
+        } catch (Exception malformed) { return false; }
+    }
+
     static String normalize(String value) {
         if (value == null || value.length() > 8192) return null;
         try {

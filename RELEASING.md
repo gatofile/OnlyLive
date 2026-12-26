@@ -1,12 +1,14 @@
 # Publishing OnlyLive updates
 
-1. Increase `versionCode` and update `versionName` in `app/build.gradle`.
-   Keep the app ID `app.onlylive`.
-2. Run `./gradlew :app:assembleRelease` without local signing credentials.
-   Create a draft release with the matching tag, such as `v1.0.1`, and
-   attach the unsigned APK as `OnlyLive-unsigned.apk`.
-3. Run **Sign OnlyLive release** in GitHub Actions on `main` and enter the
-   draft tag. The workflow uses the signing key in encrypted Actions secrets
-   to sign the APK, checks the certificate, and attaches `update.json`.
-4. Publish the draft as the latest stable release after the workflow passes.
-   The app reads `/releases/latest/download/update.json`.
+1. Increase `versionCode` and update `versionName` in `app/build.gradle`. Keep the app ID `app.onlylive`.
+   Raise the version in the manifest of every bundled extension that changed.
+2. Write `release-notes/<version>.txt` (1 to 1500 characters) and run
+   `python3 scripts/update-history.py --stable <version>`. It saves the notes in the app for What's new.
+   Leave out `--stable` for a beta, whose version ends in `b`.
+3. Rename the latest `.github/workflows/build-release-*.yml` and change the version in it. Pushed to a `claude/` branch it
+   builds, signs and tests the app. Pushed to `main` it also publishes the release.
+   A version that ends in `b` becomes a pre-release. Any other becomes the latest stable release, which the app finds at
+   `/releases/latest/download/update.json`.
+
+**Sign OnlyLive release** signs a draft by hand instead: attach the unsigned APK as `OnlyLive-unsigned.apk` to a draft
+release with the matching tag, run it on `main`, and publish the draft as the latest stable release after it passes.
