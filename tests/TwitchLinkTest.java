@@ -18,6 +18,13 @@ public final class TwitchLinkTest {
         for (String list : new String[]{"https://m.twitch.tv/", "https://m.twitch.tv/home", "https://m.twitch.tv/directory/category/chess", "https://example.com/example", ""}) {
             if (TwitchLink.stream(list)) throw new AssertionError(list);
         }
+        for (String[] pair : new String[][]{{"https://m.twitch.tv/", "https://www.twitch.tv/"}, {"https://m.twitch.tv/example?a=1#b", "https://www.twitch.tv/example?a=1#b"}, {"https://m.twitch.tv/directory", "https://www.twitch.tv/directory"}}) {
+            if (!pair[1].equals(TwitchLink.site(pair[0], true)) || !pair[1].equals(TwitchLink.site(pair[1], true)) || !pair[0].equals(TwitchLink.site(pair[1], false))) throw new AssertionError(pair[0]);
+        }
+        if (!"https://www.twitch.tv/".equals(TwitchLink.site("https://m.twitch.tv/home", true))) throw new AssertionError("Profile");
+        for (String other : new String[]{"https://clips.twitch.tv/ExampleClip", "https://player.twitch.tv/?a=1", "https://twitch.tv.evil.test/a", "https://m.twitch.tv:444/a", "about:blank", ""}) {
+            if (!other.equals(TwitchLink.site(other, true)) || !other.equals(TwitchLink.site(other, false))) throw new AssertionError(other);
+        }
         if (!"https://clips.twitch.tv/ExampleClip".equals(TwitchLink.fromSharedText("Watch this! (https://clips.twitch.tv/ExampleClip)"))) throw new AssertionError("Share");
         System.out.println("PASS: Twitch stream, VOD, clip, shared text and unsafe URL checks");
     }

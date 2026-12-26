@@ -107,6 +107,8 @@
   "When you leave a stream, it keeps playing small in the corner": "配信から離れても、隅で小さく再生を続けます",
   "Mini player on the left": "ミニプレーヤーを左に表示",
   "In the left corner instead of the right one": "右隅ではなく左隅に表示します",
+  "Desktop site": "PC版サイト",
+  "Twitch as on a computer. The mini player and audio only need the mobile site": "パソコンと同じTwitchを表示します。ミニプレーヤーと音声のみはモバイル版サイトでのみ使えます",
   "A cover instead of the video, to save data": "動画の代わりにカバー画像を表示してデータを節約",
   "Black theme": "ブラックテーマ",
   "Full black, for OLED screens": "完全な黒、有機EL画面向け",

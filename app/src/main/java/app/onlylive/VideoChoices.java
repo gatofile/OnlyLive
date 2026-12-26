@@ -6,7 +6,7 @@ import android.content.SharedPreferences;
 /** The choices about streams and videos in the settings. */
 final class VideoChoices {
     static final String SWIPES = "video_swipes", PIP = "picture_in_picture", MINI = "mini_player", AUDIO = "audio_only",
-        MINI_LEFT = "mini_player_left", QUALITY = "default_quality";
+        MINI_LEFT = "mini_player_left", QUALITY = "default_quality", DESKTOP = "desktop_site";
     private static final String WIFI_HEIGHT = "quality_wifi", MOBILE_HEIGHT = "quality_mobile",
         WIFI_START = "start_wifi", MOBILE_START = "start_mobile";
     /** The lines of a picture. 0 leaves it to Twitch. */
@@ -18,7 +18,7 @@ final class VideoChoices {
 
     private SharedPreferences prefs() { return context.getSharedPreferences("onlylive", Context.MODE_PRIVATE); }
 
-    boolean on(String choice) { return prefs().getBoolean(choice, !AUDIO.equals(choice) && !MINI_LEFT.equals(choice)); }
+    boolean on(String choice) { return prefs().getBoolean(choice, !java.util.List.of(AUDIO, MINI_LEFT, DESKTOP).contains(choice)); }
     void turn(String choice, boolean on) { prefs().edit().putBoolean(choice, on).apply(); }
 
     /** The most lines a stream may have, or 0 for no limit. */
@@ -46,7 +46,7 @@ final class VideoChoices {
         return "Quality at the start: " + (on(QUALITY) ? "Wi-Fi " + start(false) + ", mobile " + start(true) : "off") +
             ", highest: Wi-Fi " + limit(false) + ", mobile " + limit(true) +
             ", swipes: " + state(SWIPES) + ", picture-in-picture: " + state(PIP) +
-            ", mini player: " + state(MINI) + (on(MINI_LEFT) ? " on the left" : "") + ", audio only: " + state(AUDIO);
+            ", mini player: " + state(MINI) + (on(MINI_LEFT) ? " on the left" : "") + ", audio only: " + state(AUDIO) + ", desktop site: " + state(DESKTOP);
     }
     private String state(String choice) { return on(choice) ? "on" : "off"; }
 }

@@ -107,6 +107,8 @@
   "When you leave a stream, it keeps playing small in the corner": "Kun poistut lähetyksestä, sen toisto jatkuu pienenä kulmassa",
   "Mini player on the left": "Minisoitin vasemmalla",
   "In the left corner instead of the right one": "Vasemmassa kulmassa oikean sijaan",
+  "Desktop site": "Tietokonesivusto",
+  "Twitch as on a computer. The mini player and audio only need the mobile site": "Twitch kuten tietokoneella. Minisoitin ja ”Vain ääni” toimivat vain mobiilisivustolla",
   "A cover instead of the video, to save data": "Kansikuva videon sijaan, säästää dataa",
   "Black theme": "Musta teema",
   "Full black, for OLED screens": "Täysin musta, OLED-näytöille",

@@ -28,7 +28,7 @@
         if (level < 1) fade();
     }, true);
 
-    const page = globalThis.onlylivePage = { choices: { swipe: false, mini: true, miniLeft: false, audio: false, moves: true }, mini: null, back: null, keepChoices: () => save(CHOICES, JSON.stringify(page.choices)), changes: new Set(), small: false, restUntil: 0, pip: null, connected: null, swiping: null, start: 0, away: false, texts: {} };
+    const page = globalThis.onlylivePage = { desktop: location.hostname === 'www.twitch.tv', choices: { swipe: false, mini: true, miniLeft: false, audio: false, moves: true }, mini: null, back: null, keepChoices: () => save(CHOICES, JSON.stringify(page.choices)), changes: new Set(), small: false, restUntil: 0, pip: null, connected: null, swiping: null, start: 0, away: false, texts: {} };
     /** A text of OnlyLive in the language of the app. */
     page.say = english => page.texts[english] || english;
     page.tell = message => {

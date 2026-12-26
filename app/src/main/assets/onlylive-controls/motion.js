@@ -3,7 +3,8 @@
 (() => {
     'use strict';
     const page = globalThis.onlylivePage;
-    if (!page) return;
+    // Twitch's site for computers has its own ways, and its own small player.
+    if (!page || page.desktop) return;
     const EASE = 'cubic-bezier(.05, .7, .1, 1)', HEADER = 58;
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
     // Pages that are not about one stream or video, and those that are: /name, /videos/1, /name/video/1, /name/clip/x.
@@ -137,6 +138,8 @@
         const from = side ?? 28, left = watching(shown);
         side = null;
         shown = location.pathname;
+        // The cover of the page that was left goes away above it.
+        if (document.querySelector('.onlylive-veil')) return;
         if (watching() || !moves() || typeof node.animate !== 'function') return;
         node.animate([{ opacity: 0, transform: `translateX(${left ? 0 : from}px)` }, { opacity: 1, transform: 'none' }], { duration: 300, easing: EASE });
     }

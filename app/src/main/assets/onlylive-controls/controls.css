@@ -35,6 +35,27 @@ h1[tabindex="-1"], h2[tabindex="-1"] {
     cursor: pointer;
 }
 
+/* On Twitch's site for computers. */
+#onlylive-desktop-button {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    width: 40px;
+    height: 40px;
+    margin: 0 4px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: var(--ol-accent, #00aff0);
+    background: transparent;
+    cursor: pointer;
+}
+#onlylive-desktop-button svg { width: 26px; height: 26px; fill: currentColor; }
+#onlylive-desktop-button[data-alone] { position: fixed; z-index: 5000; left: 12px; bottom: 12px; width: 64px; height: 64px; background: #1f1f23; }
+#onlylive-desktop-button[data-alone] svg { width: 40px; height: 40px; }
+
 /* Pulled down at the top of a page. */
 #onlylive-pull {
     position: fixed;

@@ -18,6 +18,8 @@ const PAGES = {
     '/nested': `<div role="dialog" style="position:fixed;inset:0;overflow-y:auto">${VIDEO('position:absolute;inset:0;width:100vw;height:100vh', 'muted').replace('transform:translateY(0);', '')}
 <div style="position:absolute;inset:0;z-index:2"></div><div id="chat" style="position:absolute;z-index:3;left:0;top:500px;width:200px;height:100px;overflow-y:auto"><p style="height:900px">Chat</p></div><div style="height:3000px"></div></div>`,
     '/settings': '<main>Account</main>',
+    // The top of Twitch's site for computers.
+    '/computer': `<nav style="display:flex;height:50px"><input id="search"><div id="account"><div><button data-a-target="user-menu-toggle" style="width:32px;height:32px">Me</button></div></div></nav>${VIDEO('width:400px;height:225px', 'muted')}`,
     // Lists and streams that change without loading a page, with a player that is ended when its page goes, as on Twitch.
     '/directory': `<div id="page"></div><a href="/directory" style="position:fixed;bottom:0;left:0;height:56px;width:100%;background:#222">Browse</a><script>
 const lists = () => !/^\\/(?:one|two)$/.test(location.pathname), page = document.querySelector('#page');
@@ -105,10 +107,10 @@ const names = text => [...text.matchAll(/ttvnw\.net\/(\w+)\.m3u8/g)].map(([, nam
     await context.addInitScript(['player', 'app-link', 'video', 'motion', 'mini', 'audio', 'quality', 'lists'].map(name => read(`onlylive-controls/${name}.js`)).join('\n'));
 
     const errors = [];
-    async function open(path) {
+    async function open(path, host = 'm') {
         const page = await context.newPage();
         page.on('pageerror', error => errors.push(path + ': ' + error.message));
-        await page.goto('https://m.twitch.tv' + path);
+        await page.goto(`https://${host}.twitch.tv` + path);
         for (const name of ['controls.css', 'page.css', 'mini.css']) await page.addStyleTag({ content: read('onlylive-controls/' + name) });
         await page.evaluate(read('onlylive-controls/controls.js'));
         return page;
@@ -165,6 +167,47 @@ const names = text => [...text.matchAll(/ttvnw\.net\/(\w+)\.m3u8/g)].map(([, nam
             await gone(page);
             await page.waitForFunction(() => players[1].ended);
             assert.equal(await page.evaluate(() => document.querySelector('#page').style.cssText + document.querySelector('#root').getAnimations().length), '0');
+        },
+        async 'the small player goes straight to its place, and the cover of the old page goes away'() {
+            const page = await open('/directory');
+            await stream(page);
+            await gone(page);
+            await page.evaluate(() => {
+                window.places = new Set(); window.covered = 0;
+                (function look() {
+                    const box = document.querySelector('#onlylive-mini');
+                    if (box) places.add(box.style.top);
+                    if (document.querySelector('.onlylive-veil')) covered++;
+                    requestAnimationFrame(look);
+                })();
+            });
+            await send(page, { type: 'back', asked: true });
+            await settled(page);
+            await page.waitForFunction(() => covered && !document.querySelector('.onlylive-veil'));
+            await page.waitForTimeout(400);
+            assert.equal(await page.evaluate(() => places.size), 1);
+            // Tabs that are gone for good leave their place to it.
+            await page.evaluate(() => { document.querySelector('a[href="/directory"]').remove(); });
+            await page.evaluate(() => new Promise(done => { let n = 0; const timer = setInterval(() => { document.body.append(document.createElement('i')); if (++n > 12) { clearInterval(timer); done(); } }, 100); }));
+            await page.waitForTimeout(400);
+            assert.equal((await corner(page)).bottom, 12);
+        },
+        async 'the site for computers keeps its own ways, with the settings at the top'() {
+            const page = await open('/computer', 'www');
+            await play(page);
+            assert.deepEqual(await page.evaluate(() => { const gear = document.querySelector('#onlylive-desktop-button'); return [gear.nextElementSibling?.id, gear.hasAttribute('data-alone')]; }), ['account', false]);
+            await page.tap('#onlylive-desktop-button');
+            assert.deepEqual(await page.evaluate(() => app.asked), ['open-settings']);
+            await touch(page, [[200, 400], [200, 500], [200, 700]]);
+            await touch(page, [[200, 100], [200, 200], [200, 400]]);
+            assert.deepEqual(await page.evaluate(() => app.asked), ['open-settings']);
+            assert(await page.evaluate(() => !document.querySelector('#onlylive-mini, .onlylive-veil') && !document.querySelector('video').paused));
+            await send(page, { type: 'choices', mini: true, audio: true, moves: true });
+            assert(await page.evaluate(() => !document.querySelector('.onlylive-cover')));
+            // Without Twitch's place for it, it is in the corner: there is no other way to the settings.
+            const other = await open('/somebody', 'www');
+            await other.waitForSelector('#onlylive-desktop-button[data-alone]', { timeout: 9000 });
+            assert.equal(await (await open('/somebody')).evaluate(() => document.querySelector('#onlylive-desktop-button')), null);
         },
         async 'another stream ends the one in the corner'() {
             const page = await open('/directory');

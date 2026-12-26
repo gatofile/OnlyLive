@@ -26,6 +26,20 @@ final class TwitchLink {
         } catch (Exception malformed) { return false; }
     }
 
+    /** The same page on Twitch's site for phones, or on the one for computers. Any other page stays as it is. */
+    static String site(String url, boolean desktop) {
+        try {
+            URI uri = new URI(url);
+            if (!"https".equals(uri.getScheme()) || uri.getRawAuthority() == null ||
+                !java.util.List.of("m.twitch.tv", "www.twitch.tv", "twitch.tv").contains(uri.getRawAuthority())) return url;
+            String path = uri.getRawPath();
+            // The profile and the notifications are pages of the mobile site alone.
+            if (path.isEmpty() || desktop && path.matches("/(?:home|activity)/?")) path = "/";
+            return "https://" + (desktop ? "www" : "m") + ".twitch.tv" + path +
+                (uri.getRawQuery() == null ? "" : "?" + uri.getRawQuery()) + (uri.getRawFragment() == null ? "" : "#" + uri.getRawFragment());
+        } catch (Exception malformed) { return url; }
+    }
+
     static String normalize(String value) {
         if (value == null || value.length() > 8192) return null;
         try {

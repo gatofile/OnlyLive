@@ -107,6 +107,8 @@
   "When you leave a stream, it keeps playing small in the corner": "Ha elhagysz egy közvetítést, kicsiben tovább játszik a sarokban",
   "Mini player on the left": "Minilejátszó a bal oldalon",
   "In the left corner instead of the right one": "A bal sarokban a jobb helyett",
+  "Desktop site": "Asztali webhely",
+  "Twitch as on a computer. The mini player and audio only need the mobile site": "A Twitch úgy, mint számítógépen. A minilejátszóhoz és a csak hanghoz a mobilwebhely kell",
   "A cover instead of the video, to save data": "Borító a videó helyett, adattakarékosan",
   "Black theme": "Fekete téma",
   "Full black, for OLED screens": "Teljesen fekete, OLED-kijelzőkhöz",

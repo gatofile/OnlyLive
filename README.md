@@ -16,6 +16,8 @@ browser profile, playback controls, ad filters, and GitHub update prompts.
 - A stream or video goes on in picture-in-picture when you leave the app, or with the screen off.
 - Mini player: go back or pull the video down, and the stream plays on small in the corner. Tap it or
   swipe it up to open it again, swipe it to the side to close it. It can be in the left corner too.
+- Desktop site (More settings): Twitch as on a computer, for what the mobile site lacks. The gear at the top opens
+  OnlyLive settings there. The mini player, audio only, default quality and pull to refresh belong to the mobile site.
 - Audio only: a cover in place of the video, with the smallest picture Twitch offers behind it, to save data.
 - Swipe up or down on a fullscreen video: brightness on the left, volume on the right.
 - Sleep timer, black theme, accent colors, and the quality streams start in and the highest one,

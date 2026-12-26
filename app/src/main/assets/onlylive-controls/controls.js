@@ -63,11 +63,47 @@
         place.before(row);
     }
 
+    // Twitch's site for computers: a gear at the top, beside the picture of the account. It is the way back to the mobile site,
+    // so it is somewhere else when Twitch has no such place.
+    let gear = null, looked = 0;
+    function syncDesktop() {
+        if (!page?.desktop || document.fullscreenElement) return;
+        const now = performance.now();
+        looked ||= now;
+        let place = document.querySelector('[data-a-target="user-menu-toggle"]');
+        while (place?.parentElement && place.parentElement.children.length === 1) place = place.parentElement;
+        if (!place && now - looked < 5000) { setTimeout(syncDesktop, 1000); return; }
+        if (!gear) {
+            gear = document.createElement('button');
+            gear.type = 'button';
+            gear.id = 'onlylive-desktop-button';
+            const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            icon.setAttribute('viewBox', '0 0 24 24');
+            icon.setAttribute('aria-hidden', 'true');
+            icon.append(...GEAR.map(line => {
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', line);
+                path.setAttribute('fill-rule', 'evenodd');
+                return path;
+            }));
+            gear.append(icon);
+            gear.addEventListener('click', event => {
+                if (!event.isTrusted) return;
+                event.preventDefault();
+                event.stopPropagation();
+                send('open-settings');
+            });
+        }
+        gear.setAttribute('aria-label', say('OnlyLive settings'));
+        gear.toggleAttribute('data-alone', !place);
+        if (place ? place.previousElementSibling !== gear : gear.parentElement !== document.body) { if (place) place.before(gear); else document.body.append(gear); }
+    }
+
     let pending = false;
     function scheduleSettings() {
         if (pending) return;
         pending = true;
-        requestAnimationFrame(() => { pending = false; syncSettings(); syncMenu(); });
+        requestAnimationFrame(() => { pending = false; syncSettings(); syncMenu(); syncDesktop(); });
     }
 
     new MutationObserver(scheduleSettings).observe(document.documentElement, {
@@ -76,6 +112,7 @@
     window.addEventListener('popstate', scheduleSettings);
     syncSettings();
     syncMenu();
+    syncDesktop();
 
     const logo = '[data-a-target="home-link"], [data-a-target="twitch-logo"], '
         + '[aria-label="Go to the Twitch home page"], header a[href="/"], nav a[href="/"]';
@@ -117,6 +154,8 @@
 
     window.addEventListener('click', event => {
         if (!event.isTrusted || document.fullscreenElement || !event.target.closest?.(logo)) return;
+        // There it is a link like any other, except on the page it leads to.
+        if (page?.desktop && location.pathname !== '/') return;
         event.preventDefault();
         event.stopImmediatePropagation();
         refresh('refresh-home');
@@ -132,7 +171,8 @@
 
     window.addEventListener('touchstart', event => {
         pull = null;
-        if (!event.isTrusted || event.touches.length !== 1 || document.fullscreenElement
+        // A finger moves the enlarged page of the site for computers.
+        if (page?.desktop || !event.isTrusted || event.touches.length !== 1 || document.fullscreenElement
                 || event.target.closest?.(blocked) || page?.swiping?.() || !atTop(event.target)) return;
         const touch = event.touches[0];
         pull = { id: touch.identifier, x: touch.clientX, y: touch.clientY };

@@ -112,6 +112,13 @@ public final class MainActivity extends Activity {
 
             @Override public void onCanGoBack(GeckoSession s, boolean value) { app.canGoBack = value; }
             @Override public GeckoResult<AllowOrDeny> onLoadRequest(GeckoSession s, LoadRequest request) {
+                // A link to the mobile site opens on the desktop site when that is chosen. The mobile site sends some pages to the
+                // other one by itself, so those are left alone.
+                String chosen = app.video.on(VideoChoices.DESKTOP) && !request.isRedirect ? app.site(request.uri) : request.uri;
+                if (!chosen.equals(request.uri)) {
+                    ui.post(() -> { if (!app.closing && s.isOpen()) s.loadUri(chosen); });
+                    return GeckoResult.fromValue(AllowOrDeny.DENY);
+                }
                 if (allowed(request.uri)) return GeckoResult.fromValue(AllowOrDeny.ALLOW);
                 if (request.hasUserGesture) ui.post(() -> openExternal(request.uri));
                 return GeckoResult.fromValue(AllowOrDeny.DENY);
@@ -398,7 +405,7 @@ public final class MainActivity extends Activity {
             .setOnCancelListener(d -> failedPage = null).show();
     }
 
-    private static String homeOr(String url) { return url == null ? LiveApp.HOME : url; }
+    private String homeOr(String url) { return url == null ? app.home() : app.site(url); }
 
     /** A page that failed without a connection loads again when the connection is back. */
     private void watchNetwork(boolean watch) {
@@ -875,6 +882,7 @@ public final class MainActivity extends Activity {
         list.group("Look");
         int language = Texts.CODES.indexOf(Texts.chosen(this));
         list.entry(R.drawable.ic_settings_language, "Language", language < 0 ? "Same as Twitch" : Texts.NAMES.get(language), "onlylive-language", open.apply(this::languageSettings));
+        videoToggle(list.toggle(R.drawable.ic_settings_desktop, "Desktop site", "Twitch as on a computer. The mini player and audio only need the mobile site", "onlylive-desktop", video.on(VideoChoices.DESKTOP)), VideoChoices.DESKTOP, app::useChosenSite);
         // These menus have the colors too, so they open again with the new ones.
         java.util.function.Consumer<Runnable> recolor = change -> leave.apply(() -> {
             int place = rows[0].getScrollY();
@@ -942,6 +950,7 @@ public final class MainActivity extends Activity {
         if (Texts.load(this)) app.languageChanged();
         themeChanged();
         app.phoneUi.sendChoices();
+        app.useChosenSite();
         Toast.makeText(this, Texts.t("All settings are back to their defaults"), Toast.LENGTH_LONG).show();
     }
 

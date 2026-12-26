@@ -60,7 +60,7 @@ html[data-onlylive-pip] body [data-onlylive-pip-part="video"] {
 }
 
 /* An update is waiting: a dot on every step of the way to OnlyLive settings. */
-html[data-onlylive-update] :is(#onlylive-settings-button, .onlylive-menu-label, div[style*="border-radius: 50%"] > button:has(path[d^="M12 10a2 2 0 1 0 0 4 2 2"]))::after {
+html[data-onlylive-update] :is(#onlylive-settings-button, #onlylive-desktop-button, .onlylive-menu-label, div[style*="border-radius: 50%"] > button:has(path[d^="M12 10a2 2 0 1 0 0 4 2 2"]))::after {
     content: "";
     display: inline-block;
     width: 10px;

@@ -19,6 +19,9 @@ import org.mozilla.geckoview.*;
 
 public final class LiveApp extends Application {
     static final String HOME = "https://m.twitch.tv/";
+    String home() { return site(HOME); }
+    /** The page on the site that is chosen in the settings. */
+    String site(String url) { return TwitchLink.site(url, video.on(VideoChoices.DESKTOP)); }
     GeckoRuntime runtime;
     GeckoSession session;
     org.mozilla.geckoview.MediaSession media;
@@ -141,13 +144,14 @@ public final class LiveApp extends Application {
         VideoDecoding.choose(this);
         runtime.warmUp();
         GeckoWebExecutor network = new GeckoWebExecutor(runtime);
-        network.speculativeConnect(HOME);
+        network.speculativeConnect(home());
         network.speculativeConnect("https://gql.twitch.tv/");
         network.speculativeConnect("https://static-cdn.jtvnw.net/");
+        boolean desktop = video.on(VideoChoices.DESKTOP);
         session = new GeckoSession(new GeckoSessionSettings.Builder()
             .usePrivateMode(false).suspendMediaWhenInactive(false)
-            .userAgentMode(GeckoSessionSettings.USER_AGENT_MODE_MOBILE)
-            .viewportMode(GeckoSessionSettings.VIEWPORT_MODE_MOBILE).build());
+            .userAgentMode(desktop ? GeckoSessionSettings.USER_AGENT_MODE_DESKTOP : GeckoSessionSettings.USER_AGENT_MODE_MOBILE)
+            .viewportMode(desktop ? GeckoSessionSettings.VIEWPORT_MODE_DESKTOP : GeckoSessionSettings.VIEWPORT_MODE_MOBILE).build());
         session.setMediaSessionDelegate(new org.mozilla.geckoview.MediaSession.Delegate() {
             @Override public void onActivated(GeckoSession s, org.mozilla.geckoview.MediaSession m) { media = m; EventLog.add("Player", "ready"); }
             @Override public void onDeactivated(GeckoSession s, org.mozilla.geckoview.MediaSession m) {
@@ -281,9 +285,9 @@ public final class LiveApp extends Application {
                     if ("open-settings".equals(message)) phone.showSettings();
                     else if ("refresh-page".equals(message)) session.reload(GeckoSession.LOAD_FLAGS_BYPASS_CACHE);
                     else if ("refresh-home".equals(message)) {
-                        if ("/".equals(currentPage.getPath()) && "m.twitch.tv".equals(currentPage.getHost()))
+                        if ("/".equals(currentPage.getPath()) && Uri.parse(home()).getHost().equals(currentPage.getHost()))
                             session.reload(GeckoSession.LOAD_FLAGS_BYPASS_CACHE);
-                        else session.load(new GeckoSession.Loader().uri(HOME).flags(GeckoSession.LOAD_FLAGS_BYPASS_CACHE));
+                        else session.load(new GeckoSession.Loader().uri(home()).flags(GeckoSession.LOAD_FLAGS_BYPASS_CACHE));
                     }
                 });
                 return GeckoResult.fromValue(null);
@@ -320,9 +324,26 @@ public final class LiveApp extends Application {
 
     private void loadIncomingLink(String target) {
         openSession();
-        session.loadUri(target);
+        session.loadUri(site(target));
         // Never log the URL or its identifying query parameters.
         EventLog.i("OnlyLive", "Opened incoming Twitch link");
+    }
+
+    /** Twitch's site for phones or the one for computers, as chosen. The page that is open opens again on the other one. */
+    void useChosenSite() {
+        if (session == null || closing) return;
+        boolean desktop = video.on(VideoChoices.DESKTOP);
+        GeckoSessionSettings settings = session.getSettings();
+        int agent = desktop ? GeckoSessionSettings.USER_AGENT_MODE_DESKTOP : GeckoSessionSettings.USER_AGENT_MODE_MOBILE;
+        if (settings.getUserAgentMode() == agent) return;
+        settings.setUserAgentMode(agent);
+        settings.setViewportMode(desktop ? GeckoSessionSettings.VIEWPORT_MODE_DESKTOP : GeckoSessionSettings.VIEWPORT_MODE_MOBILE);
+        EventLog.i("OnlyLive", desktop ? "Uses the desktop site" : "Uses the mobile site");
+        if (!navigationStarted || !session.isOpen()) return;
+        String now = currentPage.toString(), next = TwitchLink.page(now) ? site(now) : home();
+        // Back would lead to the other site.
+        session.purgeHistory();
+        session.load(new GeckoSession.Loader().uri(next).flags(GeckoSession.LOAD_FLAGS_REPLACE_HISTORY));
     }
 
     /** The browser engine can stop by itself, or be stopped by Android. The same session opens again. */
@@ -342,7 +363,7 @@ public final class LiveApp extends Application {
                 String target = pendingIncomingLink;
                 pendingIncomingLink = null;
                 loadIncomingLink(target);
-            } else session.loadUri(HOME);
+            } else session.loadUri(home());
         }
     }
 

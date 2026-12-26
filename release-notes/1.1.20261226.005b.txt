@@ -1,0 +1,4 @@
+• The loading screen shows the OnlyLive name again
+• Desktop site: a new switch in More settings opens Twitch as on a computer. The gear at the top leads back to the settings
+• On the desktop site the mini player, audio only, default quality and pull to refresh are off: they need the mobile site
+• Smoother move to the mini player: it goes straight to its place without a jump at the end, and the phone has less to draw on the way

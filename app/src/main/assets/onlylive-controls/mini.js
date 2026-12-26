@@ -24,10 +24,17 @@
     }
 
     // The corner.
-    function bottom() {
-        // It slides in from below, and the video goes to the place above it at once.
+    // Twitch's tabs at the bottom. The page of a stream has none, and the video goes to the place above them at once.
+    let tabs = null, missing = 0;
+    function heightOfTabs() {
         const bar = [...document.querySelectorAll('a[href="/directory"]')].map(tab => tab.getBoundingClientRect()).find(({ top, height }) => height > 30 && height < 100 && top > innerHeight - 150 && top <= innerHeight);
-        return 12 + (bar ? Math.max(bar.height, innerHeight - bar.top) : 0);
+        return bar ? Math.max(bar.height, innerHeight - bar.top) : 0;
+    }
+    const travels = () => watching() || !!held && (!held.at || held.box.hasAttribute('data-moving'));
+    function bottom() {
+        const height = heightOfTabs();
+        if (height) tabs = height;
+        return 12 + (height || (travels() ? tabs ?? (innerWidth > 700 ? 0 : 57) : 0));
     }
     function corner(ratio) {
         let width = Math.min(240, innerWidth * .5), height = width / ratio;
@@ -35,7 +42,22 @@
         return { left: choices.miniLeft ? 12 : innerWidth - 12 - width, top: innerHeight - bottom() - height, width, height };
     }
     function put(box, at) { for (const side of ['left', 'top', 'width', 'height']) { const value = at[side] + 'px'; if (box.style[side] !== value) box.style[side] = value; } }
-    function settle() { if (held && !held.falls && !held.opens && !page.small) put(held.box, corner(held.ratio)); }
+    /** To its place, when that is another one now. Not while it moves, or a finger has it. */
+    function settle() {
+        if (!held || held.falls || held.opens || held.closes || page.small) return;
+        const { box, ratio, at } = held;
+        if (box.hasAttribute('data-moving') || box.style.transform) { settleLater(); return; }
+        // Between two pages the tabs are gone for a moment.
+        if (!watching() && !heightOfTabs() && innerHeight - at.top - at.height > 13 && missing++ < 4) { settleLater(); return; }
+        missing = 0;
+        const to = corner(ratio);
+        if (Math.abs(to.left - at.left) + Math.abs(to.top - at.top) + Math.abs(to.width - at.width) + Math.abs(to.height - at.height) < .5) return;
+        put(box, held.at = to);
+        if (moves()) box.animate([{ transform: between(at, to) }, { transform: 'none' }], { duration: 200, easing: THROWN });
+    }
+    let placing = null;
+    /** The page changes many times in a row, and looking at it each time would take the time it needs itself. */
+    function settleLater() { if (held && !placing) placing = setTimeout(() => { placing = null; settle(); }, 150); }
     /** The picture in the player, without the black beside it. */
     function pictureIn(box, ratio) {
         const width = Math.min(box.width, box.height * ratio), height = width / ratio;
@@ -102,7 +124,9 @@
         for (const type of ['click', 'contextmenu']) box.addEventListener(type, event => event.stopPropagation());
         if (plays) video.setAttribute(HELD, '');
         held = { video, box, address, path, place, ratio, falls: !stays, opens: false, early: watching() && video.isConnected, since: performance.now(), way: null, over: new AbortController() };
-        put(box, stays ? corner(ratio) : from);
+        const pulled = drag?.on ? drag.part * .85 : 0;
+        put(box, held.at = stays ? corner(ratio) : from);
+        if (animated && held.early) coverOld(held, pulled);
         document.body.append(box);
         const ran = !video.paused;
         box.append(video);
@@ -115,8 +139,8 @@
             if (held.early) setTimeout((mine => () => { if (held === mine && mine.early && watching() && same(mine.path, location.pathname)) giveBack(); })(held), 8000);
             if (animated) {
                 box.toggleAttribute('data-moving', true);
-                held.way = box.animate([{ transform: between(pictureIn(from, ratio), corner(ratio)) }, { transform: 'none' }], { duration: 420, easing: thrown ? THROWN : TRAVEL });
-                held.way.finished.catch(() => {}).then(() => box.removeAttribute('data-moving'));
+                held.way = box.animate([{ transform: between(pictureIn(from, ratio), held.at) }, { transform: 'none' }], { duration: 420, easing: thrown ? THROWN : TRAVEL });
+                held.way.finished.catch(() => {}).then(() => { box.removeAttribute('data-moving'); settleLater(); });
             }
             tell();
         } else fall(held, from);
@@ -134,20 +158,25 @@
         for (let i = 0; i < 60 && held === mine && mine.early && watching(); i++) await wait(50);
         if (held === mine) { if (mine.early && watching()) giveBack(); else release(); }
     }
-    /** The page that is left goes out while the video is on its way, and the next one finds everything as it was. */
-    function fadePage() {
-        const root = document.querySelector('#root');
-        if (!root) return;
-        const fade = root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'linear', fill: 'both' }), end = performance.now() + 3000;
-        (function check() {
-            if (performance.now() < end && watching() && held) { setTimeout(check, 30); return; }
-            fade.cancel();
+    /** The page that is left goes out behind a plain cover while the video is on its way. Making the page itself transparent
+        would have the phone draw all of it again for every step. */
+    function coverOld(mine, from) {
+        const cover = document.createElement('div'), end = performance.now() + 3000;
+        cover.className = 'onlylive-veil';
+        cover.setAttribute('aria-hidden', 'true');
+        document.body.append(cover);
+        cover.animate([{ opacity: from }, { opacity: 1 }], { duration: 160, easing: 'linear', fill: 'both' });
+        (async () => {
+            while (performance.now() < end && watching() && held === mine) await wait(30);
+            // The next page is there, and drawn.
+            await Promise.race([motion.frame().then(motion.frame), wait(200)]);
+            motion.run(cover, [{ opacity: 1 }, { opacity: 0 }], 200, 'linear').then(() => cover.remove());
         })();
     }
     /** The movement is handed to the phone's graphics before Twitch gets to work on the next page, which takes all of the page's time. */
     async function begun(way) {
-        await Promise.race([way?.ready.catch(() => {}), wait(120)]);
-        await Promise.race([motion.frame().then(motion.frame), wait(120)]);
+        await Promise.race([way?.ready.catch(() => {}), wait(500)]);
+        await Promise.race([motion.frame().then(motion.frame), wait(200)]);
     }
     /** Twitch gets its player back as it would have left it. */
     function release() {
@@ -260,12 +289,13 @@
         try { document.dispatchEvent(new CustomEvent('onlylive-go', { detail: address })); }
         finally { motion.going = false; }
     }
-    function shrink({ box }, grown) {
-        settle();
+    function shrink(mine, grown) {
+        const { box } = mine;
+        put(box, mine.at = corner(mine.ratio));
         const { transform } = getComputedStyle(box);
         grown?.cancel();
         if (transform === 'none' || !moves()) { box.removeAttribute('data-moving'); return; }
-        box.animate([{ transform }, { transform: 'none' }], { duration: 420, easing: TRAVEL }).finished.catch(() => {}).then(() => box.removeAttribute('data-moving'));
+        box.animate([{ transform }, { transform: 'none' }], { duration: 420, easing: TRAVEL }).finished.catch(() => {}).then(() => { box.removeAttribute('data-moving'); settleLater(); });
     }
     async function expand() {
         const mine = held;
@@ -277,7 +307,7 @@
         // Only a past broadcast has a place to go on from.
         resume = /\/(?:videos|video|v)\//.test(path) ? { path, at: Date.now(), time: () => video.currentTime } : null;
         const to = moves() ? motion.placeOfPlayer() : null, cover = to && motion.coverPage(to);
-        const grown = to && box.animate([{ transform: start }, { transform: between(pictureIn(to, mine.ratio), corner(mine.ratio)) }], { duration: 380, easing: TRAVEL, fill: 'both' });
+        const grown = to && box.animate([{ transform: start }, { transform: between(pictureIn(to, mine.ratio), mine.at) }], { duration: 380, easing: TRAVEL, fill: 'both' });
         box.style.removeProperty('transform');
         box.toggleAttribute('data-moving', true);
         const until = async (test, longest) => {
@@ -341,7 +371,7 @@
         if (!held && moves()) {
             const { on, done } = drag || {};
             leave(!!(on && done));
-            if (held) { const mine = held; fadePage(); await begun(mine.way); if (held !== mine || !watching()) return; }
+            if (held) { const mine = held; await begun(mine.way); if (held !== mine || !watching()) return; }
         }
         const entries = (() => { try { return [...navigation.entries()]; } catch (_) { return []; } })(), now = (() => { try { return navigation.currentEntry.index; } catch (_) { return -1; } })();
         for (let i = now - 1; i >= 0; i--) {
@@ -379,18 +409,33 @@
         clearTimeout(waiting);
         waiting = null;
         if (drag?.on) {
-            for (const name of ['transform', 'transform-origin', 'transition', 'z-index']) drag.around.style.removeProperty(name);
-            for (const part of drag.beside) for (const name of ['opacity', 'transition']) part.style.removeProperty(name);
+            cancelAnimationFrame(drag.drawn);
+            for (const name of ['transform', 'transform-origin', 'transition', 'z-index', 'will-change']) drag.around.style.removeProperty(name);
+            for (const part of drag.beside) for (const name of ['opacity', 'transition', 'will-change']) part.style.removeProperty(name);
         }
         drag = null;
     }
-    function show(down) {
-        const { start, around, beside } = drag, part = Math.min(1, Math.max(0, down) / (innerHeight * .6));
-        const end = choices.mini !== false ? corner(16 / 9) : { left: innerWidth * .1, top: innerHeight * .5, width: innerWidth * .8, height: innerWidth * .45 };
-        const size = 1 + (end.width / start.width - 1) * part;
-        drag.part = part;
+    /** All that does not change while the finger moves. */
+    function prepare() {
+        const { around, beside, start } = drag;
+        drag.end = choices.mini !== false ? corner(16 / 9) : { left: innerWidth * .1, top: innerHeight * .5, width: innerWidth * .8, height: innerWidth * .45 };
         around.style.zIndex = '5';
         around.style.transformOrigin = `${start.originX}px ${start.originY}px`;
+        around.style.willChange = 'transform';
+        for (const other of beside) other.style.willChange = 'opacity';
+    }
+    /** A finger can say more often where it is than the screen shows it. */
+    function show(down) {
+        drag.down = down;
+        drag.part = Math.min(1, Math.max(0, down) / (innerHeight * .6));
+        drag.drawn ||= requestAnimationFrame(draw);
+    }
+    function draw() {
+        if (!drag?.on) return;
+        const { start, end, around, beside, part } = drag;
+        cancelAnimationFrame(drag.drawn);
+        drag.drawn = 0;
+        const size = 1 + (end.width / start.width - 1) * part;
         around.style.transform = `translate(${(end.left - start.left) * part}px, ${(end.top - start.top) * part}px) scale(${size})`;
         for (const other of beside) other.style.opacity = String(1 - part * .85);
     }
@@ -419,6 +464,7 @@
             if (down < 12) return;
             remember();
             drag.on = true;
+            prepare();
             letGo(drag.target);
         }
         event.preventDefault();
@@ -432,6 +478,7 @@
         event.preventDefault();
         event.stopImmediatePropagation();
         const speed = speedOf(drag.path, event.timeStamp);
+        draw();
         drag.done = true;
         if (type === 'touchend' && watching() && (drag.part > .25 && speed > -.2 || speed > .5)) {
             waiting = setTimeout(dropDrag, 3000);
@@ -450,7 +497,7 @@
         if (seen && !seen.video.isConnected || path !== location.pathname) moved();
         if (pending) return;
         pending = true;
-        requestAnimationFrame(() => { pending = false; moved(); settle(); });
+        requestAnimationFrame(() => { pending = false; moved(); settleLater(); });
     }).observe(document, { childList: true, subtree: true });
     for (const type of ['resize', 'transitionend']) window.addEventListener(type, () => requestAnimationFrame(settle));
     page.changes.add(() => {

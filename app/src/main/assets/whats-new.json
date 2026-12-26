@@ -1,5 +1,12 @@
 [
  {
+  "tag_name": "v1.1.20261226.005b",
+  "draft": false,
+  "prerelease": true,
+  "published_at": "2026-12-26T21:25:43Z",
+  "body": "• The loading screen shows the OnlyLive name again\n• Desktop site: a new switch in More settings opens Twitch as on a computer. The gear at the top leads back to the settings\n• On the desktop site the mini player, audio only, default quality and pull to refresh are off: they need the mobile site\n• Smoother move to the mini player: it goes straight to its place without a jump at the end, and the phone has less to draw on the way"
+ },
+ {
   "tag_name": "v1.1.20261226.004b",
   "draft": false,
   "prerelease": true,

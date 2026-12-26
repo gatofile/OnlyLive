@@ -117,6 +117,12 @@ app_part() {
     step="settings"
     settings; picture 02-settings
     adb shell input swipe 540 1700 540 500 400; sleep 1; picture 03-settings-below
+    step="loading screen"
+    adb shell am force-stop app.onlylive
+    adb shell "am start -n $main; for n in 1 2 3 4 5; do screencap -p /sdcard/loading-\$n.png; done"
+    for n in 1 2 3 4 5; do adb pull "/sdcard/loading-$n.png" "device-results/01a-loading-$n.png" >/dev/null; done
+    settings
+    adb shell input swipe 540 1700 540 500 400; sleep 1
     step="what's new"
     tap "What's new"; see "Swipe up or down on the video"; picture 04-whats-new
     adb shell input keyevent 4; sleep 1
@@ -271,6 +277,18 @@ mini_part() {
     mini
     adb shell am force-stop app.onlylive
 }
+# Twitch's site for computers and the way back.
+desktop() {
+    settings; tap "More settings"; adb logcat -c; tap "Desktop site"; wait_for_log "Uses the desktop site"; picture 30-desktop-setting
+    adb shell am force-stop app.onlylive
+    start -a app.onlylive.HOME -n "$main"; page 12; picture 31-desktop-home
+    # The gear, left of the picture of the account.
+    adb shell input tap 1005 165; sleep 4; picture 32-desktop-gear
+    adb shell am force-stop app.onlylive
+    start -a android.intent.action.VIEW -d "https://m.twitch.tv/monstercat" -p app.onlylive; page 15; picture 33-desktop-stream
+    settings; tap "More settings"; adb logcat -c; tap "Desktop site"; wait_for_log "Uses the mobile site"
+    adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 12; picture 34-mobile-again
+}
 twitch_part() {
     first_start
     step="colors and quality"
@@ -287,6 +305,9 @@ twitch_part() {
     adb shell am force-stop app.onlylive
     step="stream"
     stream
+    adb shell am force-stop app.onlylive
+    step="desktop site"
+    desktop
     adb shell am force-stop app.onlylive
 }
 

@@ -3,7 +3,7 @@
 (() => {
     'use strict';
     const page = globalThis.onlylivePage;
-    if (!page) return;
+    if (!page || page.desktop) return;
     const LONGEST = 4000, HOLD = 500;
     const tops = new Map();
     /** One visit of a page. The same page opened again starts at its top. */
