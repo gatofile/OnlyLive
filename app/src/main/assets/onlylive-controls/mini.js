@@ -234,6 +234,7 @@
     }
     // A finger on the small player. Down, or out at its side, takes it away like the cross; up opens the stream.
     const SLACK = 10, FLICK = .3;
+    const wayOf = (right, down) => Math.hypot(right, down) < SLACK ? null : Math.abs(right) > Math.abs(down) ? 'side' : down > 0 ? 'down' : 'up';
     /** The side it is on is the one it goes out at: 1 is the right one. */
     const out = () => choices.miniLeft ? -1 : 1;
     function followFinger(mine) {
@@ -256,10 +257,7 @@
             const finger = [...event.touches].find(({ identifier }) => identifier === hand.id);
             if (!finger || event.touches.length > 1) { back(); return; }
             const right = finger.clientX - hand.x, down = finger.clientY - hand.y;
-            if (!hand.way) {
-                if (Math.hypot(right, down) < SLACK) return;
-                hand.way = Math.abs(right) > Math.abs(down) ? 'side' : down > 0 ? 'down' : 'up';
-            }
+            if (!(hand.way ||= wayOf(right, down))) return;
             event.preventDefault();
             // How far it is on its way. The other way it hardly moves.
             const far = hand.far = hand.way === 'side' ? right * out() : hand.way === 'down' ? down : -down;
@@ -268,10 +266,13 @@
             hand.path = noted(hand.path, event.timeStamp, far);
         }, false);
         listen('touchend', event => {
+            const end = hand && [...event.changedTouches].find(({ identifier }) => identifier === hand.id);
+            // A busy phone may tell only where the finger came down and where it left.
+            if (hand && !hand.way && end) hand.way = wayOf(end.clientX - hand.x, end.clientY - hand.y);
             if (!hand?.way) { hand = null; return; }
             // No tap on the button below the finger.
             event.preventDefault();
-            const end = [...event.changedTouches].find(({ identifier }) => identifier === hand.id), { way } = hand;
+            const { way } = hand;
             const far = !end ? hand.far : way === 'side' ? (end.clientX - hand.x) * out() : way === 'down' ? end.clientY - hand.y : hand.y - end.clientY;
             const speed = speedOf(far === hand.far ? hand.path : noted(hand.path, event.timeStamp, far), event.timeStamp);
             const enough = way === 'side' ? box.offsetWidth * .4 : Math.min(70, box.offsetHeight * .5);

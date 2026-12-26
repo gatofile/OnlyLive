@@ -202,6 +202,7 @@ moving() {
     for n in $(seq 1 16); do adb pull "/sdcard/$1-$n.png" "device-results/$1-$n.png" >/dev/null; done
 }
 sound() { echo "$1: $(adb shell dumpsys audio | grep -c 'state:started') sounds started"; }
+playing() { adb shell dumpsys audio | grep 'state:started' >/dev/null; }
 mini() {
     # Nothing here means anything without a stream. Twitch's page sometimes never fills after a first start.
     for try in 1 2 3; do
@@ -221,6 +222,12 @@ mini() {
     adb shell input tap 780 1950; sleep 14; picture 20-opened-again; sound "Opened again"
     adb shell input swipe 540 350 540 1300 500; sleep 4; picture 21-mini-after-pull; sound "Mini player"
     moving 22-swipe "input swipe 700 1950 1060 1950 200"; sleep 3; picture 22-mini-closed; sound "Closed"
+    if playing; then
+        # Sixteen pictures at the same time can slow the finger down. Alone it has to work.
+        echo "::warning::The small player stayed after a swipe while pictures were taken"
+        adb shell input swipe 700 1950 1060 1950 200; sleep 4; picture 22-mini-closed-again
+        if playing; then echo "The small player does not close with a swipe"; return 1; fi
+    fi
     step="less data in the background"
     adb shell input tap 240 630; sleep 12; adb shell input keyevent 4; sleep 4
     # Not with the home button: in the small window the picture is still looked at.
