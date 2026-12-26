@@ -131,10 +131,10 @@ stream() {
     local wide=1080 tall=2400
     if adb shell dumpsys window displays | grep -qE "cur=2400x1080"; then wide=2400 tall=1080; fi
     echo "Screen $wide x $tall"
-    levels() { echo "$1: $(adb shell dumpsys audio | grep -A8 "STREAM_MUSIC:" | grep -oE "streamVolume:[0-9]+" | head -1) $(adb shell dumpsys window | grep -oE "(sbrt|screenBrightness)=[0-9.]+" | head -1)"; }
+    levels() { echo "$1: $(adb shell dumpsys audio | grep -A8 "STREAM_MUSIC:" | grep -oE "streamVolume:[0-9]+" | head -1) $(adb shell dumpsys window | grep -oE "(sbrt|screenBrightness)=[0-9.]+" | sort -u | tr "\n" " ")"; }
     levels "Before the swipes"
-    adb shell input swipe $((wide * 8 / 10)) $((tall * 7 / 10)) $((wide * 8 / 10)) $((tall * 4 / 10)) 3000 & sleep 2; picture 12-volume; wait $! || true
-    adb shell input swipe $((wide * 2 / 10)) $((tall * 7 / 10)) $((wide * 2 / 10)) $((tall * 4 / 10)) 3000 & sleep 2; picture 13-brightness; wait $! || true
+    adb shell input swipe $((wide * 8 / 10)) $((tall * 8 / 10)) $((wide * 8 / 10)) $((tall * 3 / 10)) 1200 & sleep 0.7; picture 12-volume; wait $! || true
+    adb shell input swipe $((wide * 2 / 10)) $((tall * 8 / 10)) $((wide * 2 / 10)) $((tall * 3 / 10)) 1200 & sleep 0.7; picture 13-brightness; wait $! || true
     levels "After the swipes"
     adb shell input keyevent 3; sleep 6; picture 14-small-window
     adb shell dumpsys activity activities | grep -m2 -iE "mode=pinned|mInPictureInPictureMode=true" || echo "Not in picture-in-picture"
