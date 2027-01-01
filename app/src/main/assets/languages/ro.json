@@ -60,7 +60,6 @@
   "Other projects": "Alte proiecte",
   "Stable": "Stabile",
   "Betas": "Versiuni beta",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "Nu se trimite nimic până nu alegi unde. GitHub se deschide în browser cu acestea completate; rapoartele de acolo sunt publice și au nevoie de un cont GitHub gratuit. La textul tău se adaugă:",
   "Betas get their own tab here when Beta updates is on.": "Versiunile beta au aici o filă proprie când Actualizări beta este activat.",
   "Update available": "Actualizare disponibilă",
   "Sleep timer": "Temporizator de somn",
@@ -171,6 +170,15 @@
   "What’s new": "Noutăți",
   "Couldn’t download the update": "Actualizarea nu a putut fi descărcată",
   "Check your connection and free space, then try again.": "Verifică conexiunea și spațiul liber, apoi încearcă din nou.",
-  "Retry download": "Reia descărcarea"
+  "Retry download": "Reia descărcarea",
+  "Save to Downloads": "Salvează în Descărcări",
+  "A .txt file with the whole log": "Un fișier .txt cu tot jurnalul",
+  "Send it with another app": "Trimite-l cu altă aplicație",
+  "Public, and needs a free account": "Public, necesită un cont gratuit",
+  "What is in the report": "Ce conține raportul",
+  "Your phone, settings and the log": "Telefonul, setările și jurnalul",
+  "Nothing is sent until you choose where": "Nu se trimite nimic până nu alegi unde",
+  "Report saved as %s": "Raport salvat ca %s",
+  "Couldn't save the report": "Raportul nu a putut fi salvat"
  }
 }

@@ -60,7 +60,6 @@
   "Other projects": "其他项目",
   "Stable": "稳定版",
   "Betas": "测试版",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "在您选择发送位置之前，不会发送任何内容。GitHub 会在浏览器中打开并填好这些内容；那里的报告是公开的，需要免费的 GitHub 帐户。以下内容会添加到您的文字中：",
   "Betas get their own tab here when Beta updates is on.": "开启“测试版更新”后，测试版会在这里单独显示一个标签页。",
   "Update available": "有可用更新",
   "Sleep timer": "睡眠定时器",
@@ -171,6 +170,15 @@
   "What’s new": "新功能",
   "Couldn’t download the update": "无法下载更新",
   "Check your connection and free space, then try again.": "请检查网络连接和可用空间，然后重试。",
-  "Retry download": "重新下载"
+  "Retry download": "重新下载",
+  "Save to Downloads": "保存到“下载”",
+  "A .txt file with the whole log": "包含完整日志的 .txt 文件",
+  "Send it with another app": "用其他应用发送",
+  "Public, and needs a free account": "公开，需要免费账号",
+  "What is in the report": "报告内容",
+  "Your phone, settings and the log": "您的手机、设置和日志",
+  "Nothing is sent until you choose where": "在您选择去向之前，不会发送任何内容",
+  "Report saved as %s": "报告已保存为 %s",
+  "Couldn't save the report": "无法保存报告"
  }
 }

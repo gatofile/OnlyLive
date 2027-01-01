@@ -125,8 +125,24 @@ app_part() {
     settings
     adb shell input swipe 540 1700 540 500 400; sleep 1
     step="what's new"
-    tap "What's new"; see "Mini player: go back or pull"; picture 04-whats-new
+    tap "What's new"; see "Save to Downloads puts the report"; picture 04-whats-new
     adb shell input keyevent 4; sleep 1
+    adb shell am force-stop app.onlylive
+    step="problem report"
+    adb shell 'rm -f /sdcard/Download/OnlyLive-report-*'
+    settings; tap "Report a problem"; see "Save to Downloads"; picture 04a-report
+    # The long text starts closed.
+    if find_text "Log, newest last" >/dev/null; then echo "The report is open already"; return 1; fi
+    tap "What is in the report"; see "Log, newest last"; picture 04b-report-open
+    adb shell am force-stop app.onlylive
+    settings; tap "Report a problem"; see "What went wrong"
+    tap "What went wrong"; adb shell input text "TypedByTheTest"; sleep 1; picture 04c-report-typed
+    tap "Save to Downloads"; sleep 2; picture 04d-report-saved
+    adb shell 'cat /sdcard/Download/OnlyLive-report-*.txt' | tr -d '\r' > report.txt
+    head -12 report.txt
+    grep -F "TypedByTheTest" report.txt; grep -F "OnlyLive $version" report.txt; grep -F "Log, newest last:" report.txt
+    test "$(sed '1,/Log, newest last:/d' report.txt | grep -c .)" -gt 3
+    adb shell 'rm -f /sdcard/Download/OnlyLive-report-*'
     adb shell am force-stop app.onlylive
     step="sleep timer"
     adb shell am start -W -a app.onlylive.SLEEP -n "$main"; see "Sleep timer"; picture 05-sleep-timer

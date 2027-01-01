@@ -60,7 +60,6 @@
   "Other projects": "Другие проекты",
   "Stable": "Стабильные",
   "Betas": "Бета-версии",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "Ничего не отправится, пока вы не выберете куда. GitHub откроется в браузере с заполненным текстом; сообщения там публичные и требуют бесплатного аккаунта GitHub. К вашему тексту добавится:",
   "Betas get their own tab here when Beta updates is on.": "Бета-версии появятся здесь на отдельной вкладке, если включены бета-обновления.",
   "Update available": "Доступно обновление",
   "Sleep timer": "Таймер сна",
@@ -171,6 +170,15 @@
   "What’s new": "Что нового",
   "Couldn’t download the update": "Не удалось скачать обновление",
   "Check your connection and free space, then try again.": "Проверьте подключение и свободное место и попробуйте снова.",
-  "Retry download": "Скачать снова"
+  "Retry download": "Скачать снова",
+  "Save to Downloads": "Сохранить в «Загрузки»",
+  "A .txt file with the whole log": "Файл .txt со всем журналом",
+  "Send it with another app": "Отправить через другое приложение",
+  "Public, and needs a free account": "Публично, нужен бесплатный аккаунт",
+  "What is in the report": "Что есть в отчёте",
+  "Your phone, settings and the log": "Телефон, настройки и журнал",
+  "Nothing is sent until you choose where": "Ничего не отправляется, пока вы не выберете куда",
+  "Report saved as %s": "Отчёт сохранён как %s",
+  "Couldn't save the report": "Не удалось сохранить отчёт"
  }
 }

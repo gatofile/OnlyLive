@@ -60,7 +60,6 @@
   "Other projects": "Інші проєкти",
   "Stable": "Стабільні",
   "Betas": "Бета-версії",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "Нічого не надішлеться, доки ви не виберете куди. GitHub відкриється в браузері із заповненим текстом; повідомлення там публічні й потребують безкоштовного облікового запису GitHub. До вашого тексту додасться:",
   "Betas get their own tab here when Beta updates is on.": "Бета-версії матимуть тут окрему вкладку, якщо ввімкнено бета-оновлення.",
   "Update available": "Доступне оновлення",
   "Sleep timer": "Таймер сну",
@@ -171,6 +170,15 @@
   "What’s new": "Що нового",
   "Couldn’t download the update": "Не вдалося завантажити оновлення",
   "Check your connection and free space, then try again.": "Перевірте з’єднання й вільне місце та спробуйте знову.",
-  "Retry download": "Завантажити знову"
+  "Retry download": "Завантажити знову",
+  "Save to Downloads": "Зберегти в «Завантаження»",
+  "A .txt file with the whole log": "Файл .txt з усім журналом",
+  "Send it with another app": "Надіслати через інший застосунок",
+  "Public, and needs a free account": "Публічно, потрібен безкоштовний акаунт",
+  "What is in the report": "Що є у звіті",
+  "Your phone, settings and the log": "Телефон, налаштування та журнал",
+  "Nothing is sent until you choose where": "Нічого не надсилається, доки ви не виберете куди",
+  "Report saved as %s": "Звіт збережено як %s",
+  "Couldn't save the report": "Не вдалося зберегти звіт"
  }
 }

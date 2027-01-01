@@ -60,7 +60,6 @@
   "Other projects": "Dự án khác",
   "Stable": "Ổn định",
   "Betas": "Bản beta",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "Không có gì được gửi cho đến khi bạn chọn nơi gửi. GitHub mở trong trình duyệt với nội dung điền sẵn; báo cáo ở đó là công khai và cần tài khoản GitHub miễn phí. Nội dung này được thêm vào văn bản của bạn:",
   "Betas get their own tab here when Beta updates is on.": "Bản beta có thẻ riêng ở đây khi bật Cập nhật beta.",
   "Update available": "Có bản cập nhật",
   "Sleep timer": "Hẹn giờ ngủ",
@@ -171,6 +170,15 @@
   "What’s new": "Có gì mới",
   "Couldn’t download the update": "Không tải được bản cập nhật",
   "Check your connection and free space, then try again.": "Kiểm tra kết nối và dung lượng trống rồi thử lại.",
-  "Retry download": "Tải lại lần nữa"
+  "Retry download": "Tải lại lần nữa",
+  "Save to Downloads": "Lưu vào Tệp tải xuống",
+  "A .txt file with the whole log": "Tệp .txt có toàn bộ nhật ký",
+  "Send it with another app": "Gửi bằng ứng dụng khác",
+  "Public, and needs a free account": "Công khai và cần tài khoản miễn phí",
+  "What is in the report": "Báo cáo có những gì",
+  "Your phone, settings and the log": "Điện thoại, cài đặt và nhật ký",
+  "Nothing is sent until you choose where": "Không có gì được gửi cho đến khi bạn chọn nơi gửi",
+  "Report saved as %s": "Đã lưu báo cáo thành %s",
+  "Couldn't save the report": "Không thể lưu báo cáo"
  }
 }

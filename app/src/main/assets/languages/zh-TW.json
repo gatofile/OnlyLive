@@ -60,7 +60,6 @@
   "Other projects": "其他專案",
   "Stable": "穩定版",
   "Betas": "測試版",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "在你選擇傳送位置之前，不會傳送任何內容。GitHub 會在瀏覽器中開啟並填好這些內容；那裡的回報是公開的，需要免費的 GitHub 帳戶。以下內容會加到你的文字中：",
   "Betas get their own tab here when Beta updates is on.": "開啟「測試版更新」後，測試版會在這裡單獨顯示一個分頁。",
   "Update available": "有可用更新",
   "Sleep timer": "睡眠計時器",
@@ -171,6 +170,15 @@
   "What’s new": "新功能",
   "Couldn’t download the update": "無法下載更新",
   "Check your connection and free space, then try again.": "請檢查網路連線和可用空間，然後重試。",
-  "Retry download": "重新下載"
+  "Retry download": "重新下載",
+  "Save to Downloads": "儲存到「下載」",
+  "A .txt file with the whole log": "包含完整記錄的 .txt 檔案",
+  "Send it with another app": "用其他應用程式傳送",
+  "Public, and needs a free account": "公開，需要免費帳號",
+  "What is in the report": "回報內容",
+  "Your phone, settings and the log": "你的手機、設定和記錄",
+  "Nothing is sent until you choose where": "在你選擇去向之前，不會傳送任何內容",
+  "Report saved as %s": "回報已儲存為 %s",
+  "Couldn't save the report": "無法儲存回報"
  }
 }

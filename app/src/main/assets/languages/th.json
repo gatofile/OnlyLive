@@ -60,7 +60,6 @@
   "Other projects": "โปรเจกต์อื่นๆ",
   "Stable": "เสถียร",
   "Betas": "เบต้า",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "จะไม่มีการส่งอะไรจนกว่าคุณจะเลือกปลายทาง GitHub จะเปิดในเบราว์เซอร์พร้อมกรอกข้อมูลนี้ไว้ รายงานที่นั่นเป็นสาธารณะและต้องมีบัญชี GitHub ฟรี ข้อมูลนี้จะเพิ่มต่อจากข้อความของคุณ:",
   "Betas get their own tab here when Beta updates is on.": "เวอร์ชันเบต้าจะมีแท็บของตัวเองที่นี่เมื่อเปิดการอัปเดตเบต้า",
   "Update available": "มีการอัปเดต",
   "Sleep timer": "ตั้งเวลาปิด",
@@ -171,6 +170,15 @@
   "What’s new": "มีอะไรใหม่",
   "Couldn’t download the update": "ดาวน์โหลดการอัปเดตไม่ได้",
   "Check your connection and free space, then try again.": "ตรวจสอบการเชื่อมต่อและพื้นที่ว่าง แล้วลองอีกครั้ง",
-  "Retry download": "ดาวน์โหลดอีกครั้ง"
+  "Retry download": "ดาวน์โหลดอีกครั้ง",
+  "Save to Downloads": "บันทึกลงในดาวน์โหลด",
+  "A .txt file with the whole log": "ไฟล์ .txt ที่มีบันทึกทั้งหมด",
+  "Send it with another app": "ส่งด้วยแอปอื่น",
+  "Public, and needs a free account": "เป็นสาธารณะ และต้องมีบัญชีฟรี",
+  "What is in the report": "มีอะไรในรายงาน",
+  "Your phone, settings and the log": "โทรศัพท์ การตั้งค่า และบันทึก",
+  "Nothing is sent until you choose where": "จะไม่มีการส่งอะไรจนกว่าคุณจะเลือกปลายทาง",
+  "Report saved as %s": "บันทึกรายงานเป็น %s แล้ว",
+  "Couldn't save the report": "บันทึกรายงานไม่ได้"
  }
 }

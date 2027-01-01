@@ -11,8 +11,8 @@ android {
         applicationId 'app.onlylive'
         minSdk 26
         targetSdk 35
-        versionCode 9
-        versionName '1.1.20261226.005'
+        versionCode 10
+        versionName '1.1.20270101.001'
     }
     signingConfigs {
         release {

@@ -50,7 +50,7 @@ for (const file of fs.readdirSync(java)) {
   const add = args=>{ for (const literal of args.match(LITERAL) || []) if (!NOT_TEXT.test(text(literal))) used.add(text(literal)); };
   if (file === 'Texts.java') for (const word of ['%s h','%s min']) used.add(word);
   else calls(source,'Texts.t(').forEach(add);
-  for (const call of ['.setPositiveButton(','.setNegativeButton(','.setNeutralButton(','.setMessage(','settingsButton(','settingsSwitch(','settingsText(','.section(','.entry(','.toggle('])
+  for (const call of ['.setPositiveButton(','.setNegativeButton(','.setNeutralButton(','.setMessage(','settingsButton(','settingsSwitch(','settingsText(','.section(','.entry(','.expands(','.toggle('])
     calls(source,call).forEach(args=>{
       const own = args.replace(/->\s*\{[\s\S]*/,'').replace(/Texts\.t\([\s\S]*/,'');
       if (/^\s*(?:"|R\.|this,)/.test(own)) add(own);

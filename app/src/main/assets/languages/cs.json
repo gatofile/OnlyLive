@@ -60,7 +60,6 @@
   "Other projects": "Další projekty",
   "Stable": "Stabilní",
   "Betas": "Beta verze",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "Nic se neodešle, dokud nevybereš kam. GitHub se otevře v prohlížeči s vyplněným hlášením; hlášení jsou tam veřejná a vyžadují bezplatný účet GitHub. K tvému textu se přidá:",
   "Betas get their own tab here when Beta updates is on.": "Beta verze tu mají vlastní kartu, když jsou zapnuté Beta aktualizace.",
   "Update available": "Dostupná aktualizace",
   "Sleep timer": "Časovač vypnutí",
@@ -171,6 +170,15 @@
   "What’s new": "Co je nového",
   "Couldn’t download the update": "Aktualizaci se nepodařilo stáhnout",
   "Check your connection and free space, then try again.": "Zkontroluj připojení a volné místo a zkus to znovu.",
-  "Retry download": "Stáhnout znovu"
+  "Retry download": "Stáhnout znovu",
+  "Save to Downloads": "Uložit do Stažených souborů",
+  "A .txt file with the whole log": "Soubor .txt s celým protokolem",
+  "Send it with another app": "Odeslat jinou aplikací",
+  "Public, and needs a free account": "Veřejné, vyžaduje bezplatný účet",
+  "What is in the report": "Co hlášení obsahuje",
+  "Your phone, settings and the log": "Telefon, nastavení a protokol",
+  "Nothing is sent until you choose where": "Nic se neodešle, dokud nevyberete kam",
+  "Report saved as %s": "Hlášení uloženo jako %s",
+  "Couldn't save the report": "Hlášení se nepodařilo uložit"
  }
 }

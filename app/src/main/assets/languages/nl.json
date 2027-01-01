@@ -60,7 +60,6 @@
   "Other projects": "Andere projecten",
   "Stable": "Stabiel",
   "Betas": "Bèta's",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "Er wordt niets verstuurd tot je kiest waarheen. GitHub opent in je browser met dit al ingevuld; meldingen daar zijn openbaar en vragen een gratis GitHub-account. Dit wordt aan je tekst toegevoegd:",
   "Betas get their own tab here when Beta updates is on.": "Bèta's krijgen hier een eigen tabblad als Bèta-updates aanstaat.",
   "Update available": "Update beschikbaar",
   "Sleep timer": "Slaaptimer",
@@ -171,6 +170,15 @@
   "What’s new": "Wat is er nieuw",
   "Couldn’t download the update": "Kan de update niet downloaden",
   "Check your connection and free space, then try again.": "Controleer je verbinding en vrije ruimte en probeer het opnieuw.",
-  "Retry download": "Opnieuw downloaden"
+  "Retry download": "Opnieuw downloaden",
+  "Save to Downloads": "Opslaan in Downloads",
+  "A .txt file with the whole log": "Een .txt-bestand met het hele logboek",
+  "Send it with another app": "Versturen met een andere app",
+  "Public, and needs a free account": "Openbaar, gratis account nodig",
+  "What is in the report": "Wat er in de melding staat",
+  "Your phone, settings and the log": "Je telefoon, instellingen en het logboek",
+  "Nothing is sent until you choose where": "Er wordt niets verstuurd tot je kiest waarheen",
+  "Report saved as %s": "Melding opgeslagen als %s",
+  "Couldn't save the report": "Kan de melding niet opslaan"
  }
 }

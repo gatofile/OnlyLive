@@ -60,7 +60,6 @@
   "Other projects": "दूसरे प्रोजेक्ट",
   "Stable": "स्थिर",
   "Betas": "बीटा",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "जब तक आप जगह नहीं चुनते, कुछ नहीं भेजा जाता। GitHub आपके ब्राउज़र में यह जानकारी भरकर खुलता है; वहाँ की रिपोर्ट सार्वजनिक होती हैं और मुफ़्त GitHub खाता चाहिए। आपके टेक्स्ट में यह जोड़ा जाएगा:",
   "Betas get their own tab here when Beta updates is on.": "बीटा अपडेट चालू होने पर बीटा वर्शन यहाँ अपने टैब में दिखते हैं।",
   "Update available": "अपडेट उपलब्ध है",
   "Sleep timer": "स्लीप टाइमर",
@@ -171,6 +170,15 @@
   "What’s new": "नया क्या है",
   "Couldn’t download the update": "अपडेट डाउनलोड नहीं हो सका",
   "Check your connection and free space, then try again.": "कनेक्शन और खाली जगह देखें, फिर कोशिश करें।",
-  "Retry download": "फिर डाउनलोड करें"
+  "Retry download": "फिर डाउनलोड करें",
+  "Save to Downloads": "डाउनलोड में सेव करें",
+  "A .txt file with the whole log": "पूरे लॉग वाली .txt फ़ाइल",
+  "Send it with another app": "किसी दूसरे ऐप से भेजें",
+  "Public, and needs a free account": "सार्वजनिक, मुफ़्त खाता ज़रूरी",
+  "What is in the report": "रिपोर्ट में क्या है",
+  "Your phone, settings and the log": "आपका फ़ोन, सेटिंग और लॉग",
+  "Nothing is sent until you choose where": "जब तक आप जगह नहीं चुनते, कुछ नहीं भेजा जाता",
+  "Report saved as %s": "रिपोर्ट %s नाम से सेव हुई",
+  "Couldn't save the report": "रिपोर्ट सेव नहीं हो सकी"
  }
 }

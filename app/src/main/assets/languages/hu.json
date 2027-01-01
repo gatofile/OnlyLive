@@ -60,7 +60,6 @@
   "Other projects": "További projektek",
   "Stable": "Stabil",
   "Betas": "Béták",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "Semmit nem küldünk el, amíg ki nem választod, hová. A GitHub a böngésződben nyílik meg, kitöltve; az ottani jelentések nyilvánosak, és ingyenes GitHub-fiók kell hozzájuk. Ezt adjuk hozzá a szövegedhez:",
   "Betas get their own tab here when Beta updates is on.": "A béták külön lapot kapnak itt, ha a Bétafrissítések be van kapcsolva.",
   "Update available": "Frissítés érhető el",
   "Sleep timer": "Elalvási időzítő",
@@ -171,6 +170,15 @@
   "What’s new": "Újdonságok",
   "Couldn’t download the update": "Nem sikerült letölteni a frissítést",
   "Check your connection and free space, then try again.": "Ellenőrizd a kapcsolatot és a szabad helyet, majd próbáld újra.",
-  "Retry download": "Letöltés újra"
+  "Retry download": "Letöltés újra",
+  "Save to Downloads": "Mentés a Letöltésekbe",
+  "A .txt file with the whole log": ".txt fájl a teljes naplóval",
+  "Send it with another app": "Küldés másik alkalmazással",
+  "Public, and needs a free account": "Nyilvános, ingyenes fiók kell hozzá",
+  "What is in the report": "Mi van a jelentésben",
+  "Your phone, settings and the log": "A telefonod, a beállítások és a napló",
+  "Nothing is sent until you choose where": "Semmi sem kerül elküldésre, amíg nem választod ki, hová",
+  "Report saved as %s": "Jelentés mentve: %s",
+  "Couldn't save the report": "Nem sikerült menteni a jelentést"
  }
 }

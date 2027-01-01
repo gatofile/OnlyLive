@@ -60,7 +60,6 @@
   "Other projects": "Outros projetos",
   "Stable": "Estáveis",
   "Betas": "Betas",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "Nada é enviado até você escolher para onde. O GitHub abre no navegador com isto preenchido; os relatos lá são públicos e precisam de uma conta gratuita do GitHub. Isto é adicionado ao seu texto:",
   "Betas get their own tab here when Beta updates is on.": "As betas ganham uma aba própria aqui quando as atualizações beta estão ligadas.",
   "Update available": "Atualização disponível",
   "Sleep timer": "Timer",
@@ -171,6 +170,15 @@
   "What’s new": "Novidades",
   "Couldn’t download the update": "Não foi possível baixar a atualização",
   "Check your connection and free space, then try again.": "Verifique a conexão e o espaço livre e tente de novo.",
-  "Retry download": "Baixar de novo"
+  "Retry download": "Baixar de novo",
+  "Save to Downloads": "Salvar em Downloads",
+  "A .txt file with the whole log": "Um arquivo .txt com todo o registro",
+  "Send it with another app": "Enviar com outro app",
+  "Public, and needs a free account": "Público e exige uma conta gratuita",
+  "What is in the report": "O que está no relato",
+  "Your phone, settings and the log": "Seu celular, as configurações e o registro",
+  "Nothing is sent until you choose where": "Nada é enviado até você escolher para onde",
+  "Report saved as %s": "Relato salvo como %s",
+  "Couldn't save the report": "Não foi possível salvar o relato"
  }
 }

@@ -1,0 +1,4 @@
+• New "Report a problem" menu in OnlyLive settings: Save to Downloads, Share and Open GitHub are together in one list, each with a short explanation
+• Save to Downloads puts the report in a .txt file in your Downloads folder, with what you typed and the whole log. On Android 8 and 9 you choose where to save it
+• "What is in the report" shows everything that is included. It starts closed, so the menu is much shorter
+• Nothing is sent until you choose where

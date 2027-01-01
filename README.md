@@ -41,6 +41,17 @@ a mini player, playback controls, ad filters, and GitHub update prompts.
   Android confirms installation; your login and browser profile are preserved.
 - What's new shows what every version added.
 
+### Report a problem
+
+**OnlyLive settings → Report a problem** collects the app version, phone model, settings, recent crashes and
+a log of what OnlyLive did. Tap **What is in the report** to read all of it. The log stays on your phone and
+holds no names of videos or lists, searches, links or accounts. Nothing is sent until you choose where:
+
+- **Save to Downloads** puts the report with the whole log in a `.txt` file in the Downloads folder.
+  On Android 8 and 9 you choose the folder.
+- **Share** sends the report with another app. Very long logs are cut to the newest part.
+- **Open GitHub** starts a public issue, for which you need a free GitHub account.
+
 ## Build
 
 Use JDK 17 or newer, Android SDK Platform 37.2, and Android Build Tools

@@ -60,7 +60,6 @@
   "Other projects": "Άλλα έργα",
   "Stable": "Σταθερές",
   "Betas": "Beta",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "Δεν στέλνεται τίποτα μέχρι να επιλέξεις πού. Το GitHub ανοίγει στο πρόγραμμα περιήγησης με αυτά συμπληρωμένα· οι αναφορές εκεί είναι δημόσιες και χρειάζονται δωρεάν λογαριασμό GitHub. Στο κείμενό σου προστίθεται:",
   "Betas get their own tab here when Beta updates is on.": "Οι beta έχουν δική τους καρτέλα εδώ όταν οι Ενημερώσεις beta είναι ενεργές.",
   "Update available": "Διαθέσιμη ενημέρωση",
   "Sleep timer": "Χρονοδιακόπτης ύπνου",
@@ -171,6 +170,15 @@
   "What’s new": "Τι νέο υπάρχει",
   "Couldn’t download the update": "Η λήψη της ενημέρωσης απέτυχε",
   "Check your connection and free space, then try again.": "Έλεγξε τη σύνδεση και τον ελεύθερο χώρο και δοκίμασε ξανά.",
-  "Retry download": "Νέα λήψη"
+  "Retry download": "Νέα λήψη",
+  "Save to Downloads": "Αποθήκευση στις Λήψεις",
+  "A .txt file with the whole log": "Αρχείο .txt με όλο το αρχείο καταγραφής",
+  "Send it with another app": "Αποστολή με άλλη εφαρμογή",
+  "Public, and needs a free account": "Δημόσιο, απαιτεί δωρεάν λογαριασμό",
+  "What is in the report": "Τι περιέχει η αναφορά",
+  "Your phone, settings and the log": "Τηλέφωνο, ρυθμίσεις και αρχείο καταγραφής",
+  "Nothing is sent until you choose where": "Τίποτα δεν αποστέλλεται μέχρι να επιλέξεις πού",
+  "Report saved as %s": "Η αναφορά αποθηκεύτηκε ως %s",
+  "Couldn't save the report": "Δεν ήταν δυνατή η αποθήκευση της αναφοράς"
  }
 }

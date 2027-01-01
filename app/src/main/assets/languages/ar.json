@@ -60,7 +60,6 @@
   "Other projects": "مشاريع أخرى",
   "Stable": "المستقرة",
   "Betas": "التجريبية",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "لن يُرسل أي شيء حتى تختار الوجهة. يُفتح GitHub في متصفحك مع تعبئة هذه المعلومات؛ والبلاغات هناك عامة وتحتاج إلى حساب GitHub مجاني. سيُضاف هذا إلى نصك:",
   "Betas get their own tab here when Beta updates is on.": "تظهر الإصدارات التجريبية هنا في علامة تبويب خاصة عند تفعيل «التحديثات التجريبية».",
   "Update available": "يتوفر تحديث",
   "Sleep timer": "مؤقت النوم",
@@ -171,6 +170,15 @@
   "What’s new": "ما الجديد",
   "Couldn’t download the update": "تعذّر تنزيل التحديث",
   "Check your connection and free space, then try again.": "تحقق من الاتصال والمساحة الخالية، ثم حاول مجددًا.",
-  "Retry download": "التنزيل مجددًا"
+  "Retry download": "التنزيل مجددًا",
+  "Save to Downloads": "حفظ في التنزيلات",
+  "A .txt file with the whole log": "ملف ‎.txt يحتوي على السجل كاملًا",
+  "Send it with another app": "إرساله عبر تطبيق آخر",
+  "Public, and needs a free account": "عام ويتطلب حسابًا مجانيًا",
+  "What is in the report": "محتوى البلاغ",
+  "Your phone, settings and the log": "هاتفك والإعدادات والسجل",
+  "Nothing is sent until you choose where": "لا يُرسل أي شيء حتى تختار الوجهة",
+  "Report saved as %s": "تم حفظ البلاغ باسم %s",
+  "Couldn't save the report": "تعذّر حفظ البلاغ"
  }
 }

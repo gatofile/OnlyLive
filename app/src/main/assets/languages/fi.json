@@ -60,7 +60,6 @@
   "Other projects": "Muut projektit",
   "Stable": "Vakaat",
   "Betas": "Beetat",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "Mitään ei lähetetä, ennen kuin valitset minne. GitHub avautuu selaimeen tiedot täytettyinä; ilmoitukset ovat siellä julkisia ja vaativat ilmaisen GitHub-tilin. Tekstiisi lisätään tämä:",
   "Betas get their own tab here when Beta updates is on.": "Beetat saavat tänne oman välilehden, kun Beetapäivitykset on päällä.",
   "Update available": "Päivitys saatavilla",
   "Sleep timer": "Uniajastin",
@@ -171,6 +170,15 @@
   "What’s new": "Uutta",
   "Couldn’t download the update": "Päivitystä ei voitu ladata",
   "Check your connection and free space, then try again.": "Tarkista yhteys ja vapaa tila ja yritä uudelleen.",
-  "Retry download": "Lataa uudelleen"
+  "Retry download": "Lataa uudelleen",
+  "Save to Downloads": "Tallenna latauksiin",
+  "A .txt file with the whole log": ".txt-tiedosto, jossa on koko loki",
+  "Send it with another app": "Lähetä toisella sovelluksella",
+  "Public, and needs a free account": "Julkinen, vaatii ilmaisen tilin",
+  "What is in the report": "Mitä ilmoitus sisältää",
+  "Your phone, settings and the log": "Puhelin, asetukset ja loki",
+  "Nothing is sent until you choose where": "Mitään ei lähetetä ennen kuin valitset minne",
+  "Report saved as %s": "Ilmoitus tallennettu nimellä %s",
+  "Couldn't save the report": "Ilmoitusta ei voitu tallentaa"
  }
 }

@@ -60,7 +60,6 @@
   "Other projects": "פרויקטים נוספים",
   "Stable": "יציבות",
   "Betas": "בטא",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "שום דבר לא נשלח עד שבוחרים לאן. GitHub נפתח בדפדפן כשהפרטים האלה כבר ממולאים; הדיווחים שם ציבוריים ודורשים חשבון GitHub חינמי. זה יתווסף לטקסט שלך:",
   "Betas get their own tab here when Beta updates is on.": "גרסאות הבטא מקבלות כאן כרטיסייה משלהן כש״עדכוני בטא״ פועל.",
   "Update available": "יש עדכון זמין",
   "Sleep timer": "טיימר שינה",
@@ -171,6 +170,15 @@
   "What’s new": "מה חדש",
   "Couldn’t download the update": "לא ניתן להוריד את העדכון",
   "Check your connection and free space, then try again.": "בדקו את החיבור ואת המקום הפנוי, ונסו שוב.",
-  "Retry download": "הורדה חוזרת"
+  "Retry download": "הורדה חוזרת",
+  "Save to Downloads": "שמירה בהורדות",
+  "A .txt file with the whole log": "קובץ ‎.txt עם היומן המלא",
+  "Send it with another app": "שליחה באמצעות אפליקציה אחרת",
+  "Public, and needs a free account": "ציבורי, ונדרש חשבון חינמי",
+  "What is in the report": "מה יש בדיווח",
+  "Your phone, settings and the log": "הטלפון, ההגדרות והיומן",
+  "Nothing is sent until you choose where": "שום דבר לא נשלח עד שבוחרים לאן",
+  "Report saved as %s": "הדיווח נשמר בשם %s",
+  "Couldn't save the report": "לא ניתן היה לשמור את הדיווח"
  }
 }

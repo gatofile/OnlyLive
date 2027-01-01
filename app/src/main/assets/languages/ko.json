@@ -60,7 +60,6 @@
   "Other projects": "다른 프로젝트",
   "Stable": "안정 버전",
   "Betas": "베타",
-  "Nothing is sent until you choose where. GitHub opens in your browser with this filled in; reports there are public and need a free GitHub account. This is added to your text:": "보낼 곳을 선택하기 전에는 아무것도 전송되지 않습니다. GitHub는 이 내용이 채워진 상태로 브라우저에서 열립니다. 그곳의 신고는 공개되며 무료 GitHub 계정이 필요합니다. 작성한 글에 다음이 추가됩니다:",
   "Betas get their own tab here when Beta updates is on.": "베타 업데이트를 켜면 베타 버전이 여기에 별도 탭으로 표시됩니다.",
   "Update available": "업데이트 있음",
   "Sleep timer": "취침 타이머",
@@ -171,6 +170,15 @@
   "What’s new": "새로운 기능",
   "Couldn’t download the update": "업데이트를 다운로드할 수 없습니다",
   "Check your connection and free space, then try again.": "연결과 남은 공간을 확인하고 다시 시도하세요.",
-  "Retry download": "다시 다운로드"
+  "Retry download": "다시 다운로드",
+  "Save to Downloads": "다운로드에 저장",
+  "A .txt file with the whole log": "전체 로그가 담긴 .txt 파일",
+  "Send it with another app": "다른 앱으로 보내기",
+  "Public, and needs a free account": "공개되며 무료 계정이 필요합니다",
+  "What is in the report": "신고에 담긴 내용",
+  "Your phone, settings and the log": "휴대전화, 설정, 로그",
+  "Nothing is sent until you choose where": "보낼 곳을 선택하기 전에는 아무것도 전송되지 않습니다",
+  "Report saved as %s": "신고 내용을 %s(으)로 저장했습니다",
+  "Couldn't save the report": "신고 내용을 저장할 수 없습니다"
  }
 }
